@@ -19,8 +19,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Librerie Python della verifica indipendente ZS9
-        run: pip install -r verifiche/requirements.txt
+      - name: Librerie Python e Chromium per Playwright
+        run: |
+          pip install -r verifiche/requirements.txt
+          python3 -m playwright install --with-deps chromium
       - name: Dati (file JSON)
         run: python3 verifiche/verifica_dati.py
       - name: Valori di riferimento (7 località)
