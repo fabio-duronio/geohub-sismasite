@@ -1,0 +1,7 @@
+# Dipendenze Python dei controlli in verifiche/ (solo verifica_zs9.py ne ha bisogno;
+# le altre verifiche usano la sola libreria standard).
+# Stesse versioni di GeoHub-LiquiSite (verifiche/requirements.txt).
+# Installazione: pip install -r verifiche/requirements.txt
+numpy==2.5.3
+pyproj==3.8.0
+shapely==2.2.0
