@@ -1,0 +1,9 @@
+# Dipendenze Python dei controlli in verifiche/.
+# numpy, pyproj, shapely: solo verifica_zs9.py (stesse versioni di GeoHub-LiquiSite).
+# playwright: verifica_numeri.py e verifica_indipendente.py aprono l'app in Chromium;
+# dopo l'installazione serve anche: python3 -m playwright install chromium
+# Installazione: pip install -r verifiche/requirements.txt
+numpy==2.5.3
+pyproj==3.8.0
+shapely==2.2.0
+playwright==1.63.0

@@ -1,0 +1,35 @@
+# Verifiche automatiche a ogni push e pull request: dati, valori di riferimento,
+# seconda implementazione indipendente (Python) e modulo ZS9 (Node.js e Python).
+# verifica_allegato_b.py resta manuale: richiede il PDF del D.M. 14/01/2008, che non è nel repository.
+name: Verifiche
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verifiche:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Librerie Python e Chromium per Playwright
+        run: |
+          pip install -r verifiche/requirements.txt
+          python3 -m playwright install --with-deps chromium
+      - name: Dati (file JSON)
+        run: python3 verifiche/verifica_dati.py
+      - name: Valori di riferimento (7 località)
+        run: python3 verifiche/verifica_numeri.py
+      - name: Verifica indipendente del calcolo
+        run: python3 verifiche/verifica_indipendente.py
+      - name: Modulo ZS9 (Node.js)
+        run: node verifiche/verifica_zs9.mjs
+      - name: Modulo ZS9, verifica indipendente (Python)
+        run: python3 verifiche/verifica_zs9.py
