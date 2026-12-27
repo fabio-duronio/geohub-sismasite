@@ -343,6 +343,8 @@
     .st-legenda img{display:block; max-width:100%; max-height:90mm; margin-top:1mm;}
     .st-didascalia{grid-column:1 / -1; font-size:8.5pt; margin-top:1.5mm;}
 
+    .blocco-unito, .grid-2:has(> .blocco-unito){break-inside:avoid;}
+
     /* grafici */
     .grid-2{grid-template-columns:repeat(2,minmax(0,1fr)); gap:6mm;}
     .chart-wrap{height:64mm !important; break-inside:avoid;}
@@ -518,7 +520,7 @@
     <!-- ================= MAPPA ================= -->
     <section class="panel map-card" aria-label="Mappa del sito">
       <div id="map"></div>
-      <div class="print-only st-legenda"><div class="st-legenda-tit" id="stLegendaTit"></div><img id="stLegendaImg" alt=""></div>
+      <div class="print-only st-legenda"><div class="st-legenda-tit" id="stLegendaTit"></div><img id="stLegendaImg" alt=""><div id="stLegendaNota" hidden>Legenda non disponibile: immagine del servizio INGV non caricata.</div></div>
       <div class="print-only st-didascalia" id="stDidascalia"></div>
       <div class="map-foot">
         <span>Carta di pericolosità: INGV, modello MPS04 (Meletti et al., 2006), <a href="https://data.ingv.it/dataset/193" target="_blank" rel="noopener">CC BY 4.0</a> · I parametri sono calcolati dal reticolo di riferimento (Allegato B), non dalla carta.</span>
@@ -614,7 +616,7 @@
             </div>
             <table class="data-table"><tbody id="ampliTableBody"></tbody></table>
           </div>
-          <div>
+          <div class="blocco-unito">
             <h3 class="sub-title">Pericolosità di base <small>· 9 periodi di ritorno di riferimento</small></h3>
             <div class="table-scroll">
               <table class="data-table">
@@ -627,7 +629,7 @@
         </div>
 
         <div>
-          <h3 class="sub-title">Screening pendii e liquefazione</h3>
+          <h3 class="sub-title">Coefficienti sismici per i pendii</h3>
           <div class="hint" style="margin:0 0 10px;">k<sub>h</sub> = β<sub>s</sub>·a<sub>max</sub>/g e k<sub>v</sub> = ±0,5·k<sub>h</sub>, con β<sub>s</sub> da NTC 2018, Tab. 7.11.I (§7.11.3.5.2): coefficienti per le verifiche pseudostatiche di stabilità dei pendii naturali (allo SLD vedi la nota sotto). Non valgono per i muri di sostegno, per i quali il §7.11.6.2.1 fissa coefficienti propri. I coefficienti e lo screening di liquefazione sono destinati a future app GeoHub dedicate (in progetto).</div>
           <table class="data-table">
             <tr><td>Categoria topografica</td><td id="outTopo">–</td></tr>
@@ -702,6 +704,7 @@
           </div>
           <div class="grid-2">
             <div>
+              <div id="staleDesign" class="alert alert-danger no-print" role="status" hidden>Anteprima non consolidata: premere «Calcola». CSV e stampa bloccati.</div>
               <div class="chart-wrap" style="height:320px;"><canvas id="designChart"></canvas></div>
               <div class="legend-note" id="designLegend"></div>
             </div>
@@ -1929,6 +1932,7 @@ function inputModificati(){
 function aggiornaStatoInput(){
   const m = inputModificati();
   document.getElementById('staleBox').hidden = !m;
+  document.getElementById('staleDesign').hidden = !m;
   ['btnCsvParametri','btnCsvSpettri','btnPrint'].forEach(id=>{ document.getElementById(id).disabled = m; });
   if(!m) document.body.classList.remove('stampa-bloccata');
 }
@@ -2446,6 +2450,7 @@ function renderLiquefaction(){
   const omissibileFalda = (gw > 15.0);
   const sabbiaSciolta  = (soilType === 'sabbia_sciolta');
 
+  box.innerHTML = '<h3 class="sub-title">Screening liquefazione (preliminare)</h3>';
   let div = document.createElement('div');
   if(omissibileAcc){
     div.className = 'alert alert-ok';
@@ -3137,7 +3142,7 @@ function compilaStampa(){
   document.getElementById('stCoeff').innerHTML = '<h3 class="sub-title">Coefficienti sismici per pendii naturali, per stato limite</h3>' +
     '<table class="data-table"><thead><tr><th>Stato limite</th><th>a<sub>max</sub> (g)</th><th>β<sub>s</sub></th><th>k<sub>h</sub></th><th>k<sub>v</sub></th></tr></thead><tbody>' +
     ['SLD','SLV'].map(c=>{ const r = R.byLS[c]; return `<tr><td>${c}</td><td>${fmt(r.amax,3)}</td><td>${fmt(r.betaS,2)}</td><td>${fmt(r.kh,3)}</td><td>${isFinite(r.kv) ? '±' + fmt(r.kv,3) : '–'}</td></tr>`; }).join('') +
-    '</tbody></table><div class="hint">SLO e SLC: non sono stati limite di verifica dei pendii in questa tabella.</div>';
+    '</tbody></table><div class="hint">SLV: Tab. 7.11.I (Circolare §C7.11.3.5). SLD: β<sub>s</sub> pari al valore SLV. SLO e SLC: non riportati, perché la Circolare non indica β<sub>s</sub>; lo SLC è uno SLU e la sua esclusione è una scelta dell\'app.</div>';
   document.getElementById('stMinimo').innerHTML = '<h3 class="sub-title">Minimo 0,2·a<sub>g</sub>: tratti attivi (0–4 s)</h3>' +
     '<table class="data-table"><thead><tr><th>Stato limite</th><th>0,2·a<sub>g</sub> (g)</th><th>Orizzontale</th><th>Verticale</th></tr></thead><tbody>' +
     righeMinimo().map(x=>`<tr><td>${x.code}</td><td>${fmt(x.minD,4)}</td><td>${x.h}</td><td>${x.v}</td></tr>`).join('') + '</tbody></table>';
@@ -3147,8 +3152,13 @@ function compilaStampa(){
   const tit = document.getElementById('stLegendaTit'), img = document.getElementById('stLegendaImg');
   if(hz.attivo){
     tit.innerHTML = 'a<sub>g</sub> (g) · T<sub>R</sub> ' + tr + ' anni';
-    img.src = hzLegendaUrl(); img.alt = 'Legenda della carta di pericolosità MPS04'; img.style.display = '';
-  } else { tit.textContent = ''; img.removeAttribute('src'); img.style.display = 'none'; }
+    img.alt = 'Legenda della carta di pericolosità MPS04';
+    const nota = document.getElementById('stLegendaNota'), aMappa = document.getElementById('hzLegendImg');
+    const mancante = si => { img.style.display = si ? 'none' : ''; nota.hidden = !si; };
+    img.onerror = ()=>mancante(true); img.onload = ()=>mancante(false);
+    mancante(!!aMappa && aMappa.complete && !!aMappa.getAttribute('src') && aMappa.naturalWidth === 0);
+    img.src = hzLegendaUrl();
+  } else { tit.textContent = ''; img.removeAttribute('src'); img.style.display = 'none'; document.getElementById('stLegendaNota').hidden = true; }
   const base = basiMappa && map && map.hasLayer(basiMappa['Satellite (Esri)']) ? 'immagine satellitare © Esri e fornitori' : 'base © OpenStreetMap contributors';
   document.getElementById('stDidascalia').innerHTML =
     '<b>Figura 1</b> – Ubicazione del sito (segnaposto) e maglia del reticolo di riferimento utilizzata (tratteggio). ' +

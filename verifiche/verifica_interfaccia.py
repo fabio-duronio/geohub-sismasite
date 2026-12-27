@@ -121,6 +121,17 @@ with sync_playwright() as p:
     prova("curve dei 4 stati limite distinguibili senza colore", "!!sl4ChartH && new Set(sl4ChartH.data.datasets.map(d=>String(d.borderDash)+'|'+d.pointStyle)).size === 4", pg)
     prova("«Aggiorna» escluso dalla stampa", "/class=\"no-print\">\\s*Riprovare/.test(String(s3Aggiorna)) && /class=\"no-print\">\\s*Riprovare/.test(String(s5Aggiorna))", pg)
     prova("data della versione 1.12.0", "APP_VERSION==='1.12.0' && APP_VERSION_DATE==='2026-12-27'", pg)
+    calcola(pg)
+    pg.fill("#qFactor", "2.0")
+    prova("q modificato: avviso sopra il grafico di progetto", "(()=>{const a=document.getElementById('staleDesign'); return !!a && !a.hidden && a.textContent.includes('Anteprima non consolidata') && !!(a.compareDocumentPosition(document.getElementById('designChart')) & Node.DOCUMENT_POSITION_FOLLOWING);})()", pg)
+    pg.fill("#qFactor", "1.5")
+    prova("q ripristinato: avviso nascosto", "document.getElementById('staleDesign')?.hidden === true", pg)
+    pg.evaluate("entraStampa()"); pg.wait_for_timeout(600)
+    prova("stampa: SLO e SLC esclusi e motivati", "(()=>{const t=document.getElementById('stCoeff').textContent; return t.includes('§C7.11.3.5') && t.includes('lo SLC è uno SLU');})()", pg)
+    prova("titolo «Coefficienti sismici per i pendii»", "[...document.querySelectorAll('h3')].some(h=>h.textContent.trim()==='Coefficienti sismici per i pendii')", pg)
+    prova("tabella dei 9 periodi di ritorno non spezzabile in stampa", "[...document.styleSheets].flatMap(x=>{try{return [...x.cssRules]}catch(e){return []}}).some(r=>r.cssText.includes('.blocco-unito') && r.cssText.includes('break-inside: avoid'))", pg)
+    prova("legenda MPS04 non caricata: nota testuale, nessuna immagine", "(()=>{const i=document.getElementById('stLegendaImg'), n=document.getElementById('stLegendaNota'); return !!n && getComputedStyle(i).display==='none' && !n.hidden && n.textContent.includes('non disponibile');})()", pg)
+    pg.evaluate("esciStampa()")
     totale += 1
     if errori:
         falliti.append("errori JavaScript: " + "; ".join(errori[:3]))

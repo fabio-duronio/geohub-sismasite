@@ -17,7 +17,7 @@ La validazione si articola su tre livelli, distinti:
   | Teramo, Chieti | zona 918 | 6,37 |
   | Mirandola, Vigarano Mainarda | zona 912 | 6,14 |
   | Pescara (918 a 2,07 km), Francavilla al Mare (5,60), Ortona (11,43), Lanciano (4,94), Vasto (28,06) | fuori zona | 7,06 (zone 923, 927) |
-- **Interfaccia** (`verifiche/verifica_interfaccia.py`): 25 controlli nel browser su `β_s` allo SLD, minimo `0,2·a_g`, avvisi (§7.11.4, `S_T`, `q`), blocco di CSV e stampa dopo modifiche ai dati, limite di `V_N`, grafici distinguibili senza colore.
+- **Interfaccia** (`verifiche/verifica_interfaccia.py`): 31 controlli nel browser su `β_s` allo SLD, minimo `0,2·a_g`, avvisi (§7.11.4, `S_T`, `q`), blocco di CSV e stampa dopo modifiche ai dati, limite di `V_N`, grafici distinguibili senza colore.
 - **Non regressione** (`verifiche/verifica_numeri.py`): confronta l'app con la tabella di riferimento qui sotto (comprese le isole, Tabella 2).
 
 Valori di riferimento per il collaudo (**SLV**, categoria **B**, topografia **T1**, `V_N` = 50 anni, `C_U` = 1,0; `T_R` = 475 anni):

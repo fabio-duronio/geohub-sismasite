@@ -12,6 +12,9 @@ Correzioni emerse dalla prova completa della v1.11.1. **Cambiano alcuni risultat
 - Stampa: `β_s`, `a_max`, `k_h`, `k_v` per SLD e SLV; rimosso l'invito ad «Aggiorna».
 - Grafici distinguibili in scala di grigi; simboli senza trattino basso.
 - `V_N` massimo 200 anni (limite operativo di input, non di norma).
+- Avviso «Anteprima non consolidata» sopra il grafico di progetto.
+- Stampa: motivata l'assenza di k_h, k_v per SLO e SLC; tabella dei 9 periodi di ritorno non spezzata; nota testuale se la legenda MPS04 non si carica.
+- Sezione rinominata «Coefficienti sismici per i pendii»; lo screening di liquefazione, se attivato, ha un titolo proprio.
 - Nuova verifica automatica `verifiche/verifica_interfaccia.py`.
 
 ## 1.11.1 — 2026-11-21
