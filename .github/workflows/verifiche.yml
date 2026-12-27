@@ -29,6 +29,8 @@ jobs:
         run: python3 verifiche/verifica_numeri.py
       - name: Verifica indipendente del calcolo
         run: python3 verifiche/verifica_indipendente.py
+      - name: Interfaccia, avvisi, CSV e stampa
+        run: python3 verifiche/verifica_interfaccia.py
       - name: Modulo ZS9 (Node.js)
         run: node verifiche/verifica_zs9.mjs
       - name: Modulo ZS9, verifica indipendente (Python)

@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.12.0 — 2026-12-27
+
+Correzioni emerse dalla prova completa della v1.11.1. **Cambiano alcuni risultati**: `k_h`, `k_v` allo SLD e gli spettri di progetto con `q = 1` dove lo spettro elastico è sotto `0,2·a_g`.
+
+- `β_s` allo SLD pari al valore allo SLV (minimo ammesso, Circolare §C7.11.3.5; non il più cautelativo; fino a 1,0 a scelta del professionista).
+- Minimo `S_d ≥ 0,2·a_g` anche con `q = 1` per SLD, SLV e SLC (§3.2.3.5, lettura letterale; da controllare su Spettri-NTC), con indicazione dei tratti attivi; corretto il rimando §3.2.3.4 → §3.2.3.5.
+- CSV e stampa bloccati se i dati cambiano dopo «Calcola».
+- `q` effettivo mostrato, stampato ed esportato, con avviso se fuori intervallo.
+- Avvisi su fronti di scavo e rilevati (§7.11.4) e sull'amplificazione topografica `S_T`, anche nella prima pagina di stampa e nei CSV.
+- Stampa: `β_s`, `a_max`, `k_h`, `k_v` per SLD e SLV; rimosso l'invito ad «Aggiorna».
+- Grafici distinguibili in scala di grigi; simboli senza trattino basso.
+- `V_N` massimo 200 anni (limite operativo di input, non di norma).
+- Avviso «Anteprima non consolidata» sopra il grafico di progetto.
+- Stampa: motivata l'assenza di k_h, k_v per SLO e SLC; tabella dei 9 periodi di ritorno non spezzata; nota testuale se la legenda MPS04 non si carica.
+- Sezione rinominata «Coefficienti sismici per i pendii»; lo screening di liquefazione, se attivato, ha un titolo proprio.
+- Nuova verifica automatica `verifiche/verifica_interfaccia.py`.
+
 ## 1.11.1 — 2026-11-21
 
 Testi e documentazione. Nessun risultato di calcolo cambia.

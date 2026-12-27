@@ -221,6 +221,10 @@
   table.zs9-tab td.zs9-esclusa{color:var(--slate-600);}
   table.zs9-tab tr.zs9-mw td{background:#eef4fb;}
   #warnBox:empty{display:none;}
+  #staleBox{margin:0 0 12px;}
+  #stBlocco{display:none;}
+  body.stampa-bloccata #stBlocco{display:block; padding:12mm 0; font-size:13pt; font-weight:700;}
+  .campione{vertical-align:middle; margin-right:5px;}
 
   .disclaimer{font-size:12px; color:var(--slate-600); background:#f6f7f9; border-radius:8px; padding:10px 12px; margin-top:10px; line-height:1.55;}
   .disclaimer b{color:var(--ink);}
@@ -304,7 +308,11 @@
     .disclaimer{background:none; padding:1mm 0 0; margin-top:1.5mm; font-size:8pt; color:#222;}
     .hint{font-size:8pt; color:#222;}
     .alert{background:none !important; border:.5pt solid #888; color:#000 !important; font-size:8.5pt; padding:2mm 3mm; break-inside:avoid;}
-    #warnBox{margin-top:3mm;}
+    #warnBox{display:none !important;}
+    body.stampa-bloccata > *:not(#stBlocco){display:none !important;}
+    #stAvvisi{margin:2mm 0 0;}
+    #stAvvisi ul{margin:0; padding-left:4mm; font-size:7.5pt; line-height:1.25; text-align:justify;}
+    #stAvvisi .st-avv-tit{font-size:8.5pt; font-weight:700;}
 
     /* tabelle come nelle relazioni: bordi sottili, intestazioni colorate */
     table.data-table{font-size:8.5pt; border-collapse:collapse; width:100%;}
@@ -334,6 +342,8 @@
     .st-legenda{font-size:7.5pt; line-height:1.25;}
     .st-legenda img{display:block; max-width:100%; max-height:90mm; margin-top:1mm;}
     .st-didascalia{grid-column:1 / -1; font-size:8.5pt; margin-top:1.5mm;}
+
+    .blocco-unito, .grid-2:has(> .blocco-unito){break-inside:avoid;}
 
     /* grafici */
     .grid-2{grid-template-columns:repeat(2,minmax(0,1fr)); gap:6mm;}
@@ -369,6 +379,8 @@
   </div>
 </header>
 
+<div id="stBlocco">Stampa non disponibile: i dati di ingresso sono stati modificati dopo «Calcola». Ripetere il calcolo e stampare di nuovo.</div>
+
 <div class="wrap">
 
   <!-- ================= SOLO STAMPA: frontespizio e dati del sito ================= -->
@@ -380,6 +392,7 @@
   <div class="print-only st-sezione">
     <h2 class="print-title">1. Dati del sito</h2>
     <table class="data-table st-dati"><tbody id="stDati"></tbody></table>
+    <div id="stAvvisi"></div>
   </div>
 
   <div class="hero">
@@ -426,7 +439,8 @@
           <div class="field-row">
             <div class="field">
               <label for="vn">Vita nominale V<sub>N</sub> (anni)</label>
-              <input type="number" id="vn" value="50">
+              <input type="number" id="vn" value="50" min="1" max="200">
+              <div class="hint">Massimo 200 anni: limite operativo di input, non di norma.</div>
             </div>
             <div class="field">
               <label for="cu">Classe d'uso</label>
@@ -470,7 +484,7 @@
               <input type="number" id="qFactor" value="1.5" min="1" max="6" step="0.1">
             </div>
           </div>
-          <div class="hint" style="margin-top:-4px;">q per lo SLV (Tab. 7.3.I: dissipativo q ≥ 1,5; non dissipativo 1,0 ≤ q ≤ 1,5). Applicato automaticamente: SLO q = 1,0 · SLD q = min(q; 1,5) · SLC q = 1,0 (spettro elastico).</div>
+          <div class="hint" style="margin-top:-4px;">q per lo SLV (Tab. 7.3.I: dissipativo q ≥ 1,5; non dissipativo 1,0 ≤ q ≤ 1,5). Applicato automaticamente: SLO q = 1,0 · SLD q = min(q; 1,5) · SLC q = 1,0 (spettro elastico). Minimo S<sub>d</sub> ≥ 0,2·a<sub>g</sub> per SLD, SLV e SLC.</div>
         </div>
       </div>
 
@@ -506,7 +520,7 @@
     <!-- ================= MAPPA ================= -->
     <section class="panel map-card" aria-label="Mappa del sito">
       <div id="map"></div>
-      <div class="print-only st-legenda"><div class="st-legenda-tit" id="stLegendaTit"></div><img id="stLegendaImg" alt=""></div>
+      <div class="print-only st-legenda"><div class="st-legenda-tit" id="stLegendaTit"></div><img id="stLegendaImg" alt=""><div id="stLegendaNota" hidden>Legenda non disponibile: immagine del servizio INGV non caricata.</div></div>
       <div class="print-only st-didascalia" id="stDidascalia"></div>
       <div class="map-foot">
         <span>Carta di pericolosità: INGV, modello MPS04 (Meletti et al., 2006), <a href="https://data.ingv.it/dataset/193" target="_blank" rel="noopener">CC BY 4.0</a> · I parametri sono calcolati dal reticolo di riferimento (Allegato B), non dalla carta.</span>
@@ -516,6 +530,7 @@
   </div>
 
   <div id="warnBox"></div>
+  <div id="staleBox" class="alert alert-danger no-print" role="alert" hidden><span class="alert-title">Dati modificati dopo «Calcola»</span>I risultati si riferiscono ai dati precedenti. Premere «Calcola parametri sismici»: fino ad allora esportazione CSV e stampa sono disattivate.</div>
 
   <!-- ================= STATO LIMITE ================= -->
   <section class="panel ls-bar" aria-label="Stato limite selezionato">
@@ -601,7 +616,7 @@
             </div>
             <table class="data-table"><tbody id="ampliTableBody"></tbody></table>
           </div>
-          <div>
+          <div class="blocco-unito">
             <h3 class="sub-title">Pericolosità di base <small>· 9 periodi di ritorno di riferimento</small></h3>
             <div class="table-scroll">
               <table class="data-table">
@@ -614,13 +629,15 @@
         </div>
 
         <div>
-          <h3 class="sub-title">Screening pendii e liquefazione</h3>
-          <div class="hint" style="margin:0 0 10px;">k<sub>h</sub> = β<sub>s</sub>·a<sub>max</sub>/g e k<sub>v</sub> = ±0,5·k<sub>h</sub>, con β<sub>s</sub> da NTC 2018, Tab. 7.11.I (§7.11.3.5.2): coefficienti per le verifiche pseudostatiche di stabilità dei pendii agli stati limite ultimi. Non valgono per i muri di sostegno, per i quali il §7.11.6.2.1 fissa coefficienti propri. I coefficienti e lo screening di liquefazione sono destinati a future app GeoHub dedicate (in progetto).</div>
+          <h3 class="sub-title">Coefficienti sismici per i pendii</h3>
+          <div class="hint" style="margin:0 0 10px;">k<sub>h</sub> = β<sub>s</sub>·a<sub>max</sub>/g e k<sub>v</sub> = ±0,5·k<sub>h</sub>, con β<sub>s</sub> da NTC 2018, Tab. 7.11.I (§7.11.3.5.2): coefficienti per le verifiche pseudostatiche di stabilità dei pendii naturali (allo SLD vedi la nota sotto). Non valgono per i muri di sostegno, per i quali il §7.11.6.2.1 fissa coefficienti propri. I coefficienti e lo screening di liquefazione sono destinati a future app GeoHub dedicate (in progetto).</div>
           <table class="data-table">
             <tr><td>Categoria topografica</td><td id="outTopo">–</td></tr>
             <tr><td>Coefficiente sismico orizzontale k<sub>h</sub></td><td id="outKh2">–</td></tr>
             <tr><td>Coefficiente sismico verticale k<sub>v</sub></td><td id="outKv2">–</td></tr>
           </table>
+          <div class="disclaimer" id="noteKh"></div>
+          <div class="print-only" id="stCoeff"></div>
           <div id="liqResult"></div>
         </div>
       </div>
@@ -647,8 +664,8 @@
             </div>
             <div class="chart-wrap"><canvas id="spectrumChart"></canvas></div>
             <div class="legend-note">
-              <span><span class="legend-swatch" style="background:#2f7dd6;"></span>S<sub>e</sub> orizzontale (T)</span>
-              <span><span class="legend-swatch" style="background:#b5501a;"></span>S<sub>ve</sub> verticale (T)</span>
+              <span><svg class="campione" width="26" height="10" aria-hidden="true"><line x1="0" y1="5" x2="26" y2="5" stroke="#2f7dd6" stroke-width="2"/><circle cx="13" cy="5" r="3" fill="#2f7dd6"/></svg>S<sub>e</sub> orizzontale (T)</span>
+              <span><svg class="campione" width="26" height="10" aria-hidden="true"><line x1="0" y1="5" x2="26" y2="5" stroke="#b5501a" stroke-width="2" stroke-dasharray="6,3"/><rect x="10" y="2" width="6" height="6" fill="#b5501a"/></svg>S<sub>ve</sub> verticale (T)</span>
             </div>
           </div>
           <div>
@@ -687,6 +704,7 @@
           </div>
           <div class="grid-2">
             <div>
+              <div id="staleDesign" class="alert alert-danger no-print" role="status" hidden>Anteprima non consolidata: premere «Calcola». CSV e stampa bloccati.</div>
               <div class="chart-wrap" style="height:320px;"><canvas id="designChart"></canvas></div>
               <div class="legend-note" id="designLegend"></div>
             </div>
@@ -696,6 +714,7 @@
                 <tbody id="designTableBody"></tbody>
               </table>
               <div class="disclaimer" id="designNote"></div>
+              <div class="print-only" id="stMinimo"></div>
             </div>
           </div>
         </div>
@@ -774,8 +793,8 @@
       <li><b>Parametri di pericolosità.</b> a<sub>g</sub>, F<sub>0</sub> e T*<sub>C</sub> sono ricavati dal reticolo dell'Allegato B al D.M. 14/01/2008 secondo l'Allegato A: interpolazione logaritmica in T<sub>R</sub> per i 4 vertici della maglia che contiene il sito, quindi media pesata con l'inverso delle distanze. Per le isole escluse dal reticolo si adottano i valori costanti della Tabella 2 dell'Allegato B.</li>
       <li><b>Amplificazione.</b> S<sub>S</sub> e C<sub>C</sub> da NTC 2018, Tab. 3.2.IV; S<sub>T</sub> da Tab. 3.2.V, assunto pari al valore massimo, in sommità del pendio o in cresta del rilievo (configurazioni prevalentemente bidimensionali di altezza maggiore di 30 m, §3.2.2; decremento lineare fino a 1,0 alla base, §3.2.3.2.1); T<sub>C</sub> = C<sub>C</sub>·T*<sub>C</sub>, T<sub>B</sub> = T<sub>C</sub>/3, T<sub>D</sub> = 4·a<sub>g</sub>/g + 1,6 s; η = √(10/(5 + ξ)) ≥ 0,55.</li>
       <li><b>Spettri elastici.</b> Componente orizzontale secondo il §3.2.3.2.1, formula [3.2.2]; componente verticale secondo il §3.2.3.2.2, formule [3.2.8] e [3.2.9] (F<sub>v</sub> = 1,35·F<sub>0</sub>·(a<sub>g</sub>/g)<sup>0,5</sup>, S<sub>S</sub> = 1, T<sub>B</sub> = 0,05 s, T<sub>C</sub> = 0,15 s, T<sub>D</sub> = 1,0 s; nel primo tratto compare 1/(η·F<sub>0</sub>), per cui S<sub>ve</sub>(0) = a<sub>g</sub>·S<sub>T</sub>·F<sub>v</sub>/F<sub>0</sub>). Gli spettri per i 9 periodi di ritorno del reticolo sono riferiti a sottosuolo di categoria A, superficie T1 e ξ = 5 %.</li>
-      <li><b>Spettri di progetto.</b> Per lo SLO lo spettro di progetto coincide con quello elastico (§3.2.3.4). Per SLD e SLV si sostituisce η con 1/q (§3.2.3.5), con il minimo S<sub>d</sub>(T) ≥ 0,2·a<sub>g</sub> per q &gt; 1; per lo SLD q è limitato a 1,5. Per lo SLC l'analisi lineare con q non è prevista (Tab. 7.3.I): è riportato lo spettro elastico (q = 1,0). Per la componente verticale q = 1,5 salvo analisi specifiche (§7.3.1; q = 1,0 per i ponti), non superiore al q orizzontale adottato; la componente verticale va considerata nei casi del §7.2.2 e per a<sub>g</sub> ≥ 0,15 g (§3.2.3.1), salvo quanto previsto al §7.11 per le opere e i sistemi geotecnici.</li>
-      <li><b>Coefficienti sismici.</b> a<sub>max</sub> = S<sub>S</sub>·S<sub>T</sub>·a<sub>g</sub>; k<sub>h</sub> = β<sub>s</sub>·a<sub>max</sub>/g e k<sub>v</sub> = ±0,5·k<sub>h</sub>, con β<sub>s</sub> da NTC 2018, Tab. 7.11.I (§7.11.3.5.2), per le verifiche pseudostatiche di stabilità dei pendii agli stati limite ultimi; non si applicano ai muri di sostegno (§7.11.6.2.1). Per a<sub>g</sub> &gt; 0,4 g la tabella non definisce β<sub>s</sub> e i coefficienti non sono calcolati.</li>
+      <li><b>Spettri di progetto.</b> Per lo SLO lo spettro di progetto coincide con quello elastico (§3.2.3.4). Per SLD e SLV si sostituisce η con 1/q (§3.2.3.5), per lo SLD q è limitato a 1,5. Per lo SLC l'analisi lineare con q non è prevista (Tab. 7.3.I): è riportato lo spettro elastico (q = 1,0). Il minimo S<sub>d</sub>(T) ≥ 0,2·a<sub>g</sub> (§3.2.3.5) è applicato a SLD, SLV e SLC anche con q = 1 (lettura letterale e cautelativa): può superare l'ordinata elastica; scelta in attesa del controllo su Spettri-NTC a q = 1, T = 4 s. Per la componente verticale q = 1,5 salvo analisi specifiche (§7.3.1; q = 1,0 per i ponti), non superiore al q orizzontale adottato; la componente verticale va considerata nei casi del §7.2.2 e per a<sub>g</sub> ≥ 0,15 g (§3.2.3.1), salvo quanto previsto al §7.11 per le opere e i sistemi geotecnici.</li>
+      <li><b>Coefficienti sismici.</b> a<sub>max</sub> = S<sub>S</sub>·S<sub>T</sub>·a<sub>g</sub>; k<sub>h</sub> = β<sub>s</sub>·a<sub>max</sub>/g e k<sub>v</sub> = ±0,5·k<sub>h</sub>, con β<sub>s</sub> da NTC 2018, Tab. 7.11.I (§7.11.3.5.2), per le verifiche pseudostatiche di stabilità dei pendii agli stati limite ultimi; non si applicano ai muri di sostegno (§7.11.6.2.1). Per a<sub>g</sub> &gt; 0,4 g la tabella non definisce β<sub>s</sub> e i coefficienti non sono calcolati. Allo SLD β<sub>s</sub> è posto uguale al valore SLV: è il minimo ammesso dalla Circolare 7/2019, §C7.11.3.5 (intervallo [β<sub>s</sub>(SLV); 1,0]), quindi non il più cautelativo. Per fronti di scavo e rilevati valgono i coefficienti del §7.11.4.</li>
       <li><b>Magnitudo di riferimento M<sub>w</sub> (parametro informativo per le valutazioni di liquefazione).</b> Non entra nel calcolo dell'azione sismica (NTC 2018, §3.2). <i>Prescrizioni delle Linee guida LQ v1.0 (pag. 30–31):</i> sito interno a una zona della zonazione ZS9 (appartenenza geometrica al poligono) → M<sub>w</sub> = M<sub>w,max</sub> della zona (Tab. A1.1); sito esterno → distanze minime R<sub>i</sub> dalle zone e M<sub>s,i</sub> = 1 + 3·log<sub>10</sub>R<sub>i</sub> (R<sub>i</sub> in km), con disaggregazione se nessuna zona soddisfa M<sub>s,i</sub> &lt; M<sub>i</sub>. <i>Criteri applicativi di GeoHub:</i> R<sub>i</sub> per tutte le 36 zone, come distanza minima dal poligono sull'ellissoide WGS84; M<sub>w</sub> = massima M<sub>i</sub> fra le sole zone con M<sub>s,i</sub> &lt; M<sub>i</sub> (criterio applicativo di GeoHub, interpretazione operativa delle Linee guida); nessuna M<sub>w</sub> se nessuna zona è ammissibile; sul confine comune di più zone la M<sub>w,max</sub> più alta (scelta prudenziale); avviso informativo se la distanza da un confine è minore di max(w<sub>i</sub>; 0,5 km), con w<sub>i</sub> fascia di incertezza dei confini dell'INGV (App. 2 a ZS9, Fig. 19) e 0,5 km soglia minima convenzionale e cautelativa. Il file ZS9 non dichiara il datum: le coordinate sono usate senza trasformazione e l'incertezza di posizione è segnalata.</li>
     </ol>
 
@@ -1077,6 +1096,7 @@ const ICON_UNLOCK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"
 function setCoordFields(lat,lon){
   document.getElementById('lat').value = lat.toFixed(4);
   document.getElementById('lon').value = lon.toFixed(4);
+  if(lastResults) aggiornaStatoInput();
 }
 document.getElementById('lat').addEventListener('change', syncMapFromFields);
 document.getElementById('lon').addEventListener('change', syncMapFromFields);
@@ -1202,8 +1222,8 @@ function islandAt(lat, lon){
   return null;
 }
 
-const APP_VERSION = '1.11.1';
-const APP_VERSION_DATE = '2026-11-15';
+const APP_VERSION = '1.12.0';
+const APP_VERSION_DATE = '2026-12-27';
 
 let GRID = null;      // rappresentazione interna unificata: {meta, count, id[], lon[], lat[], ag[t][i], F0[t][i], Tc[t][i]}
 let gridLoadError = null;
@@ -1654,23 +1674,35 @@ function qVerticaleAdottato(codeQ, qOrizz){
   return Math.min(isFinite(qOrizz) ? qOrizz : Q_VERTICALE, Q_VERTICALE);
 }
 
-/* Minimo S_d(T) ≥ 0,2·a_g (§3.2.3.5): vale per gli spettri di progetto ridotti
-   con il fattore q. Con q = 1 (sempre per lo SLO, §3.2.3.4) lo spettro di
-   progetto è lo spettro elastico, senza alcun minimo. Fino alla v1.5.0 il
-   minimo era applicato anche allo SLO. In quel caso si usa anche η da
-   smorzamento (r.eta), come nello spettro elastico. */
-function minimoSdAttivo(q){ return q > 1 + 1e-9; }
+/* Minimo S_d(T) ≥ 0,2·a_g (frase di chiusura del §3.2.3.5): applicato a SLD,
+   SLV e SLC qualunque sia q, anche q = 1 (lettura letterale e cautelativa, in
+   attesa di controllo su Spettri-NTC). Non si applica allo SLO (§3.2.3.4).
+   Con q = 1 lo spettro non ridotto è quello elastico con η da smorzamento. */
+function minimoSdAttivo(code){ return code !== 'SLO'; }
 
-function seDesignHorizontal(T, r, q){
-  if(!minimoSdAttivo(q)) return seHorizontal(T, r.ag, r.S, r.F0, r.Tb, r.Tc, r.Td, r.eta);
-  const eta = 1/q;   // sostituzione η -> 1/q nelle formule [3.2.2]
-  return Math.max(seHorizontal(T, r.ag, r.S, r.F0, r.Tb, r.Tc, r.Td, eta), 0.2*r.ag);
+function sdSenzaMinimo(comp, T, r, q){
+  const eta = q > 1 + 1e-9 ? 1/q : r.eta;   // sostituzione η -> 1/q in [3.2.2] / [3.2.8]
+  return comp === 'h' ? seHorizontal(T, r.ag, r.S, r.F0, r.Tb, r.Tc, r.Td, eta) : seVertical(T, r.ag, r.F0, eta, r.St);
 }
+function conMinimo(v, r, code){ return minimoSdAttivo(code) ? Math.max(v, 0.2*r.ag) : v; }
+function seDesignHorizontal(T, r, q, code){ return conMinimo(sdSenzaMinimo('h', T, r, q), r, code); }
+function seDesignVertical(T, r, q, code){ return conMinimo(sdSenzaMinimo('v', T, r, q), r, code); }
 
-function seDesignVertical(T, r, q){
-  if(!minimoSdAttivo(q)) return seVertical(T, r.ag, r.F0, r.eta, r.St);
-  const eta = 1/q;   // sostituzione η -> 1/q nelle formule [3.2.8]
-  return Math.max(seVertical(T, r.ag, r.F0, eta, r.St), 0.2*r.ag);
+/* Curve riconoscibili anche in scala di grigi: tratteggio e marcatore */
+const STILI = [{dash:[], punto:'circle'}, {dash:[8,4], punto:'rect'}, {dash:[2,3], punto:'triangle'}, {dash:[10,3,2,3], punto:'rectRot'}];
+function stileCurva(colore, i, dash, punto){
+  const st = STILI[i % STILI.length];
+  const p = punto === undefined ? st.punto : punto;
+  return {borderColor:colore, borderDash: dash || st.dash, pointStyle: p || 'circle', pointBackgroundColor:colore,
+          pointRadius: (c)=> (p && c.dataIndex % 30 === 6 + (i*7) % 24) ? 3.5 : 0, pointHoverRadius:3};
+}
+function campione(colore, d){
+  const forme = {circle:'<circle cx="13" cy="5" r="3"/>', rect:'<rect x="10" y="2" width="6" height="6"/>',
+                 triangle:'<path d="M13 1 L17 8 L9 8 Z"/>', rectRot:'<path d="M13 1 L17 5 L13 9 L9 5 Z"/>'};
+  const dash = d.borderDash && d.borderDash.length ? ` stroke-dasharray="${d.borderDash.join(',')}"` : '';
+  const conPunto = typeof d.pointRadius === 'function' && [...Array(30).keys()].some(k=>d.pointRadius({dataIndex:k}) > 0);
+  return `<svg class="campione" width="26" height="10" aria-hidden="true"><line x1="0" y1="5" x2="26" y2="5" stroke="${colore}" stroke-width="2"${dash}/>` +
+         (conPunto ? `<g fill="${colore}">${forme[d.pointStyle]}</g>` : '') + '</svg>';
 }
 
 /* ======================================================================
@@ -1719,10 +1751,10 @@ function buildSpectrumChart(TArray, hSeries, vSeries, mode){
   const ctx = document.getElementById('spectrumChart').getContext('2d');
   const datasets = [];
   if(mode==='both' || mode==='h'){
-    datasets.push({label:'Se orizzontale (g)', data:punti(TArray, hSeries), borderColor:'#2f7dd6', backgroundColor:'transparent', borderWidth:2, pointRadius:0, tension:0});
+    datasets.push({label:'Se orizzontale (g)', data:punti(TArray, hSeries), ...stileCurva('#2f7dd6', 0), backgroundColor:'transparent', borderWidth:2, tension:0});
   }
   if(mode==='both' || mode==='v'){
-    datasets.push({label:'Sve verticale (g)', data:punti(TArray, vSeries), borderColor:'#b5501a', backgroundColor:'transparent', borderWidth:2, pointRadius:0, tension:0});
+    datasets.push({label:'Sve verticale (g)', data:punti(TArray, vSeries), ...stileCurva('#b5501a', 1), backgroundColor:'transparent', borderWidth:2, tension:0});
   }
   if(spectrumChart) spectrumChart.destroy();
   spectrumChart = new Chart(ctx, {
@@ -1735,7 +1767,7 @@ function buildSpectrumChart(TArray, hSeries, vSeries, mode){
       plugins:{ legend:{display:false}, tooltip:{callbacks:{title:(items)=>'T = '+fmt(items[0].parsed.x,2)+' s'}} },
       scales:{
         x:assePeriodo(),
-        y:{ title:{display:true, text:'Accelerazione spettrale S_e (g)'}, beginAtZero:true }
+        y:{ title:{display:true, text:'Accelerazione spettrale Se (g)'}, beginAtZero:true }
       }
     }
   });
@@ -1780,7 +1812,9 @@ function runCalculation(){
     ['hazardTableBody','ampliTableBody','liqResult','fase1TableBody'].forEach(id=>{ const e=document.getElementById(id); if(e) e.innerHTML=''; });
     const rh=['rhSite','rhDate','rhVersion','rhCoords','rhSource','rhNodes'];
     rh.forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent='–'; });
+    document.getElementById('noteKh').innerHTML = '';
     lastResults = null;
+    aggiornaStatoInput();
     return;
   }
 
@@ -1798,6 +1832,7 @@ function runCalculation(){
   if(!isFinite(lat) || lat < -90 || lat > 90) errori.push('latitudine non valida (gradi decimali WGS84, es. 42,35)');
   if(!isFinite(lon) || lon < -180 || lon > 180) errori.push('longitudine non valida (gradi decimali WGS84, es. 13,40)');
   if(!isFinite(VN) || VN <= 0) errori.push('vita nominale V_N non valida');
+  if(isFinite(VN) && VN > 200) errori.push('vita nominale V_N oltre 200 anni (limite operativo di input di questa app, non di norma)');
   if(!isFinite(damping) || damping <= 0) errori.push('smorzamento ξ non valido');
   if(errori.length){
     document.getElementById('warnBox').innerHTML = `<div class="alert alert-danger"><span class="alert-title">Calcolo non eseguito: dati non validi</span>` +
@@ -1866,7 +1901,13 @@ function runCalculation(){
                      distanzaNodo:hz.distanzaNodo, trClampato:hz.trClampato, TRrichiesto:TR, TRadottato:hz.TRadottato};
   });
 
-  lastResults = {lat, lon, latEd:ed.lat, lonEd:ed.lon, VR, VReff, vrCorretto, VN, CU, soilCat, topoCat, damping, eta, byLS, data:new Date()};
+  // SLD: β_s uguale al valore SLV, minimo ammesso da Circolare §C7.11.3.5 (tra β_s SLV e 1,0)
+  const sld = byLS.SLD, slv = byLS.SLV;
+  sld.betaS = slv.betaS; sld.betaFuoriTabella = slv.betaFuoriTabella;
+  sld.kh = slv.betaS*sld.amax; sld.kv = 0.5*sld.kh;
+
+  const input = leggiCampi();
+  lastResults = {input, lat, lon, latEd:ed.lat, lonEd:ed.lon, VR, VReff, vrCorretto, VN, CU, soilCat, topoCat, damping, eta, byLS, data:new Date()};
   document.getElementById('edChip').textContent = fmt(ed.lat,5) + ' · ' + fmt(ed.lon,5);
   document.getElementById('comuneChip').textContent = '…';
   renderWarnings();
@@ -1877,7 +1918,85 @@ function runCalculation(){
   renderSelectedLS();
   disegnaNodi();
   renderLiquefaction();
+  aggiornaStatoInput();
   aggiornaInquadramento(lat, lon);
+}
+
+/* Dati di ingresso da cui dipendono i risultati: se cambiano dopo «Calcola»,
+   CSV e stampa sono bloccati. */
+const CAMPI_CALCOLO = ['lat','lon','soilCat','topoCat','vn','cu','damping','qFactor'];
+function leggiCampi(){ return Object.fromEntries(CAMPI_CALCOLO.map(id=>[id, document.getElementById(id).value])); }
+function inputModificati(){
+  return !!lastResults && CAMPI_CALCOLO.some(id=>document.getElementById(id).value !== lastResults.input[id]);
+}
+function aggiornaStatoInput(){
+  const m = inputModificati();
+  document.getElementById('staleBox').hidden = !m;
+  document.getElementById('staleDesign').hidden = !m;
+  ['btnCsvParametri','btnCsvSpettri','btnPrint'].forEach(id=>{ document.getElementById(id).disabled = m; });
+  if(!m) document.body.classList.remove('stampa-bloccata');
+}
+
+/* q inserito → q usato (limitato a 1–6; vuoto o non numerico → 1) */
+function qLetto(){
+  const raw = document.getElementById('qFactor').value;
+  const n = parseFloat(raw);
+  const used = !isFinite(n) || n < 1 ? 1.0 : Math.min(n, 6);
+  return {raw, used, limitato: !isFinite(n) || n < 1 || n > 6};
+}
+function testoQ(){
+  const q = qLetto();
+  return fmt(q.used,1) + (q.limitato ? ' (inserito: ' + (q.raw === '' ? 'vuoto' : q.raw.replace('.', ',')) + '; intervallo ammesso dall\'app 1–6)' : '');
+}
+
+const NOTA_MINIMO = '<b>Minimo S<sub>d</sub> ≥ 0,2·a<sub>g</sub> (NTC 2018, §3.2.3.5).</b> È applicato a SLD, SLV e SLC anche con q = 1, per lettura letterale e cautelativa della frase di chiusura del paragrafo. Ai periodi lunghi, soprattutto per la componente verticale, può superare anche di molto l\'ordinata elastica. La scelta resta in attesa del controllo su Spettri-NTC a q = 1, T = 4 s.';
+const NOTA_7114 = '<b>Fronti di scavo e rilevati (§7.11.4).</b> I k<sub>h</sub>, k<sub>v</sub> riportati usano la Tab. 7.11.I (pendii naturali) e non valgono per scavi e rilevati. Per questi, in mancanza di studi specifici: β<sub>s</sub> = 0,38 allo SLV e 0,47 allo SLD, con γ<sub>R</sub> = 1,2. La Circolare §C7.11.4 riferisce tali valori ai cinematismi di scorrimento nei terreni, ammette valori maggiori (fino a 1) allo SLD con elementi sensibili agli spostamenti presso l\'opera e ne richiede di maggiori per scavi in ammassi rocciosi. L\'app non calcola questi casi.';
+function notaBetaSld(){
+  const v = lastResults.byLS.SLV.betaS;
+  if(!isFinite(v)) return '<b>β<sub>s</sub> allo SLD.</b> Non calcolato: con a<sub>g</sub> allo SLV oltre 0,4 g il valore SLV, assunto come minimo per lo SLD, non è definito dalla Tab. 7.11.I.';
+  return '<b>β<sub>s</sub> allo SLD = β<sub>s</sub> allo SLV = ' + fmt(v,2) + '.</b> È il valore minimo ammesso dalla Circolare 7/2019, §C7.11.3.5 (intervallo [' + fmt(v,2) + '; 1,0]), quindi NON il più cautelativo: il professionista può adottare valori fino a 1,0, motivandoli in funzione dello spostamento accettabile (per ammassi rocciosi con rotture fragili servono valori più elevati).';
+}
+function notaSt(){
+  const R = lastResults;
+  if(R.topoCat === 'T1') return '';
+  return '<b>Amplificazione topografica S<sub>T</sub> = ' + fmt(R.byLS.SLV.St,1) + ' (' + R.topoCat + ').</b> È applicato il valore massimo, di sommità o cresta, valido per configurazioni prevalentemente bidimensionali alte più di 30 m (§3.2.2): l\'app non controlla altezza né posizione e non calcola il decremento lineare fino a 1,0 alla base (§3.2.3.2.1). Per la stabilità dei pendii, con i > 15° e altezza > 30 m l\'azione va incrementata; nelle frane profonde analizzate con metodo pseudostatico l\'amplificazione topografica può essere trascurata, S<sub>T</sub> = 1 (§7.11.3.5.1).';
+}
+function testoPiano(h){ const d = document.createElement('div'); d.innerHTML = h; return d.textContent.trim(); }
+
+/* Spettro di progetto senza il minimo, e tratti di periodo (0–4 s) in cui il
+   minimo 0,2·a_g governa. */
+function trattiMinimo(comp, code, r, q){
+  if(!minimoSdAttivo(code)) return [];
+  const minD = 0.2*r.ag, out = [];
+  let a = null, b = null, supera = false;
+  for(let k=0; k<=400; k++){
+    const T = k/100;
+    if(sdSenzaMinimo(comp, T, r, q) < minD - 1e-12){
+      if(a === null){ a = T; supera = false; }
+      b = T;
+      const se = comp === 'h' ? seHorizontal(T, r.ag, r.S, r.F0, r.Tb, r.Tc, r.Td, r.eta) : seVertical(T, r.ag, r.F0, r.eta, r.St);
+      if(se < minD) supera = true;
+    } else if(a !== null){ out.push({a, b, supera}); a = null; }
+  }
+  if(a !== null) out.push({a, b, supera});
+  return out;
+}
+function testoTratti(iv){
+  if(!iv.length) return 'non attivo';
+  return iv.map(x=>(x.b >= 4 ? 'T ≥ ' + fmt(x.a,2) + ' s' : fmt(x.a,2) + ' ≤ T ≤ ' + fmt(x.b,2) + ' s') +
+    (x.supera ? ' (supera lo spettro elastico)' : '')).join('; ');
+}
+function righeMinimo(){
+  return ['SLD','SLV','SLC'].map(code=>{
+    const r = lastResults.byLS[code], qq = qDiProgetto(code);
+    return {code, minD:0.2*r.ag, h:testoTratti(trattiMinimo('h', code, r, qq.q)), v:testoTratti(trattiMinimo('v', code, r, qq.qv))};
+  });
+}
+
+/* Tutti gli avvisi e i limiti di applicabilità, per stampa (pagina 1) e CSV */
+function elencoAvvisi(){
+  return messaggiAvviso().concat([notaBetaSld(), NOTA_7114,
+    NOTA_MINIMO + ' Tratti attivi (0–4 s): ' + righeMinimo().map(x=>x.code + ' orizz. ' + x.h + ', vert. ' + x.v).join(' · ') + '.']);
 }
 
 /* Intestazione del report: sito, data, versione, coordinate, fonte, nodi usati.
@@ -1918,6 +2037,10 @@ function updateReportHeader(){
 function renderWarnings(){
   const box = document.getElementById('warnBox');
   if(!box) return;
+  const msgs = messaggiAvviso();
+  box.innerHTML = msgs.length ? msgs.map(m=>`<div class="alert alert-warn" style="margin:0 0 10px;">${m}</div>`).join('') : '';
+}
+function messaggiAvviso(){
   const msgs = [];
   const r = lastResults.byLS['SLV'];
   if(r.fuoriReticolo){
@@ -1932,9 +2055,9 @@ function renderWarnings(){
   if(s2FuoriTerra){
     msgs.push(`<b>Il punto è in mare</b>: non ricade in alcun comune (confini ISTAT) né entro 2 km da un comune. ${r.fonte && r.fonte.indexOf('Tabella 2') >= 0 ? 'I valori costanti della Tabella 2 sono attribuiti per la sola appartenenza all\'area dell\'isola' : 'I valori sono interpolati dal reticolo'} e <b>non rappresentano un sito di progetto</b>: verificare le coordinate.`);
   }
-  const betaOut = Object.entries(lastResults.byLS).filter(([k,x])=>x.betaFuoriTabella);
+  const betaOut = Object.entries(lastResults.byLS).filter(([k,x])=>x.ag > 0.4);
   if(betaOut.length){
-    msgs.push(`<b>a<sub>g</sub> fuori dal campo della Tab. 7.11.I.</b> Per ${betaOut.map(([k,x])=>k+' (a<sub>g</sub> = '+x.ag.toFixed(3).replace('.', ',')+' g)').join(', ')} a<sub>g</sub> supera 0,4 g, limite superiore della tabella (NTC 2018, §7.11.3.5.2): β<sub>s</sub> non è definito dalla norma e <b>k<sub>h</sub>, k<sub>v</sub> non sono calcolati</b>. Il coefficiente va giustificato dal progettista.`);
+    msgs.push(`<b>a<sub>g</sub> fuori dal campo della Tab. 7.11.I.</b> Per ${betaOut.map(([k,x])=>k+' (a<sub>g</sub> = '+x.ag.toFixed(3).replace('.', ',')+' g)').join(', ')} a<sub>g</sub> supera 0,4 g, limite superiore della tabella (NTC 2018, §7.11.3.5.2): β<sub>s</sub> non è definito dalla norma e <b>k<sub>h</sub>, k<sub>v</sub> non sono calcolati</b>. Il coefficiente va giustificato dal progettista.${lastResults.byLS.SLV.betaFuoriTabella ? ' Non è calcolato neppure k<sub>h</sub> allo SLD (β<sub>s</sub> SLD assunto pari al valore SLV).' : ''}`);
   }
   if(lastResults.vrCorretto){
     const f1 = x => (x % 1 ? x.toFixed(1) : x.toFixed(0)).replace('.', ',');
@@ -1944,7 +2067,9 @@ function renderWarnings(){
   if(trOut.length){
     msgs.push(`<b>T<sub>R</sub> fuori dall'intervallo tabulato (30–2475 anni).</b> Per ${trOut.map(x=>x.TRrichiesto.toFixed(0)).join(', ')} anni il periodo di ritorno è stato limitato all'estremo dell'intervallo, come previsto dall'Allegato A (nota 1).`);
   }
-  box.innerHTML = msgs.length ? msgs.map(m=>`<div class="alert alert-warn" style="margin:0 0 10px;">${m}</div>`).join('') : '';
+  if(qLetto().limitato) msgs.push('<b>Fattore q fuori intervallo.</b> Usato q = ' + testoQ() + '.');
+  if(notaSt()) msgs.push(notaSt());
+  return msgs;
 }
 
 /* Numeri in formato italiano (virgola decimale), come nelle relazioni */
@@ -1983,8 +2108,8 @@ function renderFase1(){
   const T = periodiSpettro([].concat(...righe.map(x=>[x.Tc0/3, x.Tc0, 4*x.ag + 1.6])));
   const datasets = righe.map((x,i)=>{
     const Tc = x.Tc0, Tb = Tc/3, Td = 4*x.ag + 1.6;   // suolo A: C_C = 1, S = 1
-    return {label:'T_R ' + x.TR + ' anni', data:T.map(t=>({x:t, y:seHorizontal(t, x.ag, 1, x.F0, Tb, Tc, Td, 1)})),
-            borderColor:FAM_COLORI[i], backgroundColor:'transparent', borderWidth: x.TR===475 ? 2.6 : 1.8, pointRadius:0, tension:0};
+    return {label:'TR ' + x.TR + ' anni', data:T.map(t=>({x:t, y:seHorizontal(t, x.ag, 1, x.F0, Tb, Tc, Td, 1)})),
+            ...stileCurva(FAM_COLORI[i], i, STILI[Math.floor(i/3) % 4].dash, STILI[i % 3].punto), backgroundColor:'transparent', borderWidth: x.TR===475 ? 2.6 : 1.8, tension:0};
   });
   if(famChart) famChart.destroy();
   famChart = new Chart(document.getElementById('famChart').getContext('2d'), {
@@ -1994,10 +2119,10 @@ function renderFase1(){
       interaction:{mode:'index', intersect:false},
       plugins:{ legend:{display:false}, tooltip:{callbacks:{title:(it)=>'T = '+fmt(it[0].parsed.x,2)+' s'}} },
       scales:{ x:assePeriodo(),
-               y:{ title:{display:true, text:'S_e (g) · suolo A, T1'}, beginAtZero:true } } }
+               y:{ title:{display:true, text:'Se (g) · suolo A, T1'}, beginAtZero:true } } }
   });
   document.getElementById('famLegend').innerHTML = righe.map((x,i)=>
-    `<span><span class="legend-swatch" style="background:${FAM_COLORI[i]};"></span>${x.TR}</span>`).join('') + '<span>anni</span>';
+    `<span>${campione(FAM_COLORI[i], datasets[i])}${x.TR}</span>`).join('') + '<span>anni</span>';
 }
 
 /* ======================================================================
@@ -2008,7 +2133,7 @@ let sl4ChartH = null, sl4ChartV = null;
 function renderSL4(){
   if(!lastResults) return;
   const B = lastResults.byLS, cod = LIMIT_STATES.map(l=>l.code);
-  const legenda = cod.map(c=>`<span><span class="legend-swatch" style="background:${SL_COLORI[c]};"></span>${c}</span>`).join('');
+  const legenda = cod.map((c,i)=>`<span>${campione(SL_COLORI[c], stileCurva(SL_COLORI[c], i))}${c}</span>`).join('');
   document.getElementById('sl4LegendH').innerHTML = legenda + '<span>· componente orizzontale</span>';
   document.getElementById('sl4LegendV').innerHTML = legenda + '<span>· componente verticale</span>';
   if(!chartDisponibile()){ mostraGraficoNonDisponibile('#sl4ChartH', 260); mostraGraficoNonDisponibile('#sl4ChartV', 260); return; }
@@ -2018,16 +2143,16 @@ function renderSL4(){
     plugins:{ legend:{display:false}, tooltip:{callbacks:{title:(it)=>'T = '+fmt(it[0].parsed.x,2)+' s',
               label:(it)=>`${it.dataset.label}: ${fmt(it.parsed.y,4)} g`}} },
     scales:{ x:assePeriodo(), y:{ title:{display:true, text:titoloY}, beginAtZero:true } } });
-  const serie = (fn)=>cod.map(c=>({label:c, data:T.map(t=>({x:t, y:fn(t, B[c])})), borderColor:SL_COLORI[c],
-    backgroundColor:'transparent', borderWidth: c==='SLV' ? 2.6 : 1.8, pointRadius:0, tension:0}));
+  const serie = (fn)=>cod.map((c,i)=>({label:c, data:T.map(t=>({x:t, y:fn(t, B[c])})), ...stileCurva(SL_COLORI[c], i),
+    backgroundColor:'transparent', borderWidth: c==='SLV' ? 2.6 : 1.8, tension:0}));
   if(sl4ChartH) sl4ChartH.destroy();
   if(sl4ChartV) sl4ChartV.destroy();
   sl4ChartH = new Chart(document.getElementById('sl4ChartH').getContext('2d'), {type:'line',
     data:{datasets:serie((t,r)=>seHorizontal(t, r.ag, r.S, r.F0, r.Tb, r.Tc, r.Td, r.eta))},
-    options:opzioni('S_e orizzontale (g)')});
+    options:opzioni('Se orizzontale (g)')});
   sl4ChartV = new Chart(document.getElementById('sl4ChartV').getContext('2d'), {type:'line',
     data:{datasets:serie((t,r)=>seVertical(t, r.ag, r.F0, r.eta, r.St))},
-    options:opzioni('S_ve verticale (g)')});
+    options:opzioni('Sve verticale (g)')});
 }
 
 /* ======================================================================
@@ -2051,17 +2176,14 @@ function nomeCsv(tipo){
   return `SismaSite_${tipo}_${R.lat.toFixed(4)}_${R.lon.toFixed(4)}.csv`;
 }
 function qDiProgetto(code){
-  let qIn = parseFloat(document.getElementById('qFactor').value);   // stesse regole di renderDesignPanel
-  if(!isFinite(qIn) || qIn < 1) qIn = 1.0;
-  if(qIn > 6) qIn = 6;
-  const q = qAdottato(code, qIn);
+  const q = qAdottato(code, qLetto().used);
   return {q, qv: qVerticaleAdottato(code, q)};
 }
 function esportaParametriCsv(){
-  if(!lastResults) return;
+  if(!lastResults || inputModificati()){ aggiornaStatoInput(); return; }
   const R = lastResults, sel = id => { const o = document.getElementById(id); return o.options[o.selectedIndex].text; };
   const testo = id => document.getElementById(id).textContent.trim();
-  const qIn = parseFloat(document.getElementById('qFactor').value);
+  const qIn = qLetto();
   const righe = [
     ['SismaSite v' + APP_VERSION + ' — parametri sismici del sito (NTC 2018)'],
     ['Sito / commessa', (document.getElementById('siteName').value || '').trim()],
@@ -2070,7 +2192,7 @@ function esportaParametriCsv(){
     ['Latitudine ED50 (°)', fmt(R.latEd,6)], ['Longitudine ED50 (°)', fmt(R.lonEd,6)],
     ['Vita nominale V_N (anni)', fmt(R.VN,0)], ['Classe d\'uso', sel('cu')], ['V_R = V_N·C_U (anni)', fmt(R.VR,1)], ['V_R,eff usato nel calcolo (anni)', fmt(R.VReff,1) + (R.vrCorretto ? ' (minimo 35 anni, Circolare 7/2019 Tab. C2.4.I)' : '')],
     ['Categoria di sottosuolo', sel('soilCat')], ['Categoria topografica', sel('topoCat')],
-    ['Smorzamento ξ (%)', fmt(R.damping,1)], ['Fattore q (SLV)', isFinite(qIn) ? fmt(qIn,2) : ''],
+    ['Smorzamento ξ (%)', fmt(R.damping,1)], ['Fattore q (SLV) usato', fmt(qIn.used,2)], ['Fattore q (SLV) inserito', qIn.raw.replace('.', ',')],
     ['Fonte dei parametri', testo('rhSource')], ['Nodi del reticolo', testo('rhNodes')],
     ['Data del calcolo', testo('rhDate')],
     [],
@@ -2084,24 +2206,33 @@ function esportaParametriCsv(){
       fmt(r.amax,4), r.betaFuoriTabella ? '' : fmt(r.betaS,2), r.betaFuoriTabella ? '' : fmt(r.kh,4),
       r.betaFuoriTabella ? '' : fmt(r.kv,4), fmt(qq.q,2), fmt(qq.qv,2)]);
   });
+  righe.push([], ['Avvisi e limiti di applicabilità']);
+  elencoAvvisi().forEach(m=>righe.push([testoPiano(m)]));
   scaricaCsv(nomeCsv('parametri'), righe);
 }
 function esportaSpettriCsv(){
-  if(!lastResults) return;
+  if(!lastResults || inputModificati()){ aggiornaStatoInput(); return; }
   const B = lastResults.byLS, cod = LIMIT_STATES.map(l=>l.code);
   const Q = {}; cod.forEach(c=>Q[c] = qDiProgetto(c));
   const T = periodiSpettro([].concat(...cod.map(c=>[B[c].Tb, B[c].Tc, B[c].Td]), [0.05, 0.15, 1.0]));
   const intest = ['T (s)'].concat(
     cod.map(c=>'Se ' + c + ' (g)'), cod.map(c=>'Sve ' + c + ' (g)'),
     cod.map(c=>'Sd ' + c + ' q=' + fmt(Q[c].q,2) + ' (g)'), cod.map(c=>'Sdv ' + c + ' q=' + fmt(Q[c].qv,2) + ' (g)'));
+  // 1 = l'ordinata di progetto è il minimo 0,2·a_g
+  const conMin = cod.filter(minimoSdAttivo);
+  conMin.forEach(c=>intest.push('minimo 0,2ag attivo Sd ' + c, 'minimo 0,2ag attivo Sdv ' + c));
+  const flag = (comp, t, c, q)=>sdSenzaMinimo(comp, t, B[c], q) < 0.2*B[c].ag - 1e-12 ? '1' : '0';
   const righe = [intest];
   T.forEach(t=>{
     righe.push([fmt(t,4)].concat(
       cod.map(c=>fmt(seHorizontal(t, B[c].ag, B[c].S, B[c].F0, B[c].Tb, B[c].Tc, B[c].Td, B[c].eta),5)),
       cod.map(c=>fmt(seVertical(t, B[c].ag, B[c].F0, B[c].eta, B[c].St),5)),
-      cod.map(c=>fmt(seDesignHorizontal(t, B[c], Q[c].q),5)),
-      cod.map(c=>fmt(seDesignVertical(t, B[c], Q[c].qv),5))));
+      cod.map(c=>fmt(seDesignHorizontal(t, B[c], Q[c].q, c),5)),
+      cod.map(c=>fmt(seDesignVertical(t, B[c], Q[c].qv, c),5)),
+      [].concat(...conMin.map(c=>[flag('h', t, c, Q[c].q), flag('v', t, c, Q[c].qv)]))));
   });
+  righe.push([], ['Avvisi e limiti di applicabilità']);
+  elencoAvvisi().forEach(m=>righe.push([testoPiano(m)]));
   scaricaCsv(nomeCsv('spettri'), righe);
 }
 document.getElementById('btnCsvParametri').addEventListener('click', esportaParametriCsv);
@@ -2146,7 +2277,8 @@ function renderSelectedLS(){
   document.getElementById('outTopo').textContent = lastResults.topoCat;
   const khSLV = lastResults.byLS['SLV'].kh;
   document.getElementById('outKh2').innerHTML = fmt(r.kh,3) + ((code === 'SLO' || code === 'SLD')
-    ? ` <small style="color:var(--slate-500);">(Tab. 7.11.I riferita agli SLU; allo SLV k<sub>h</sub> = ${fmt(khSLV,3)})</small>` : '');
+    ? ` <small style="color:var(--slate-500);">(${code === 'SLD' ? 'β<sub>s</sub> = valore SLV, minimo ammesso' : 'Tab. 7.11.I riferita agli SLU'}; allo SLV k<sub>h</sub> = ${fmt(khSLV,3)})</small>` : '');
+  document.getElementById('noteKh').innerHTML = notaBetaSld() + '<br>' + NOTA_7114;
   document.getElementById('outKv2').textContent = isFinite(r.kv) ? '±' + fmt(r.kv,3) : '–';
 
   // costruzione spettro
@@ -2168,9 +2300,7 @@ function renderDesignPanel(){
   const code = document.getElementById('lsSelect').value;
   const r = lastResults.byLS[code];
 
-  let qIn = parseFloat(document.getElementById('qFactor').value);
-  if(!isFinite(qIn) || qIn < 1) qIn = 1.0;
-  if(qIn > 6) qIn = 6;
+  const qIn = qLetto().used;
   const q  = qAdottato(code, qIn);
   const qv = qVerticaleAdottato(code, q);
 
@@ -2179,23 +2309,30 @@ function renderDesignPanel(){
   // --- serie di dati ---
   const TArray = periodiSpettro([r.Tb, r.Tc, r.Td, 0.05, 0.15, 1.0]);
   const seH = TArray.map(T=>seHorizontal(T, r.ag, r.S, r.F0, r.Tb, r.Tc, r.Td, r.eta));
-  const sdH = TArray.map(T=>seDesignHorizontal(T, r, q));
+  const sdH = TArray.map(T=>seDesignHorizontal(T, r, q, code));
   const seV = TArray.map(T=>seVertical(T, r.ag, r.F0, r.eta, r.St));
-  const sdV = TArray.map(T=>seDesignVertical(T, r, qv));
+  const sdV = TArray.map(T=>seDesignVertical(T, r, qv, code));
 
   const mode = document.getElementById('designMode').value;
   const datasets = [];
   if(mode==='both' || mode==='h'){
-    datasets.push({label:'S_e orizzontale (elastico)', data:punti(TArray, seH), borderColor:'#9ec2e8',
-                   borderDash:[5,4], backgroundColor:'transparent', borderWidth:1.5, pointRadius:0});
-    datasets.push({label:'S_d orizzontale (progetto)', data:punti(TArray, sdH), borderColor:'#1f5fab',
-                   backgroundColor:'transparent', borderWidth:2.4, pointRadius:0});
+    datasets.push({label:'S_e orizzontale (elastico)', data:punti(TArray, seH), ...stileCurva('#9ec2e8', 0, [5,4], null),
+                   backgroundColor:'transparent', borderWidth:1.5});
+    datasets.push({label:'S_d orizzontale (progetto)', data:punti(TArray, sdH), ...stileCurva('#1f5fab', 0),
+                   backgroundColor:'transparent', borderWidth:2.4});
   }
   if(mode==='both' || mode==='v'){
-    datasets.push({label:'S_ve verticale (elastico)', data:punti(TArray, seV), borderColor:'#e0b393',
-                   borderDash:[5,4], backgroundColor:'transparent', borderWidth:1.5, pointRadius:0});
-    datasets.push({label:'S_dv verticale (progetto)', data:punti(TArray, sdV), borderColor:'#b5501a',
-                   backgroundColor:'transparent', borderWidth:2.4, pointRadius:0});
+    datasets.push({label:'S_ve verticale (elastico)', data:punti(TArray, seV), ...stileCurva('#e0b393', 1, [2,3], null),
+                   backgroundColor:'transparent', borderWidth:1.5});
+    datasets.push({label:'S_dv verticale (progetto)', data:punti(TArray, sdV), ...stileCurva('#b5501a', 1),
+                   backgroundColor:'transparent', borderWidth:2.4});
+  }
+
+  const sottoMinimo = minimoSdAttivo(code) &&
+    (((mode !== 'v') && trattiMinimo('h', code, r, q).length) || ((mode !== 'h') && trattiMinimo('v', code, r, qv).length));
+  if(sottoMinimo){
+    datasets.push({label:'minimo 0,2·ag', data:punti([0,4], [0.2*r.ag, 0.2*r.ag]), borderColor:'#444', borderDash:[1,3],
+                   backgroundColor:'transparent', borderWidth:1.5, pointRadius:0});
   }
 
   if(!chartDisponibile()) mostraGraficoNonDisponibile('#designChart', 260);
@@ -2213,16 +2350,17 @@ function renderDesignPanel(){
                                      label:(it)=>`${it.dataset.label}: ${fmt(it.parsed.y,4)} g` }} },
       scales:{
         x:assePeriodo(),
-        y:{ title:{display:true, text:'Accelerazione spettrale S_d (g)'}, beginAtZero:true }
+        y:{ title:{display:true, text:'Accelerazione spettrale Sd (g)'}, beginAtZero:true }
       }
     }
   });
 
-  document.getElementById('designLegend').innerHTML = [
-    '<span><span class="legend-swatch" style="background:#9ec2e8;"></span>S<sub>e</sub> elastico (tratteggiato)</span>',
-    '<span><span class="legend-swatch" style="background:#1f5fab;"></span>S<sub>d</sub> di progetto, orizzontale — q = ' + q.toFixed(1).replace('.', ',') + '</span>',
-    '<span><span class="legend-swatch" style="background:#b5501a;"></span>S<sub>d,v</sub> di progetto, verticale — q = ' + qv.toFixed(1).replace('.', ',') + '</span>'
-  ].join('');
+  const nomi = {'S_e orizzontale (elastico)':'S<sub>e</sub> elastico orizzontale', 'S_d orizzontale (progetto)':'S<sub>d</sub> di progetto orizzontale, q = ' + fmt(q,1),
+                'S_ve verticale (elastico)':'S<sub>ve</sub> elastico verticale', 'S_dv verticale (progetto)':'S<sub>d,v</sub> di progetto verticale, q = ' + fmt(qv,1),
+                'minimo 0,2·ag':'minimo 0,2·a<sub>g</sub>'};
+  document.getElementById('designLegend').innerHTML = datasets.map(d=>`<span>${campione(d.borderColor, d)}${nomi[d.label]}</span>`).join('');
+  designChart.data.datasets.forEach(d=>{ d.label = d.label.replace('S_dv','Sdv').replace('S_ve','Sve').replace('S_d','Sd').replace('S_e','Se'); });
+  designChart.update('none');
 
   renderDesignTablesOnly(r, q, qv, code, qIn);
 }
@@ -2233,24 +2371,22 @@ function renderDesignTablesOnly(r, q, qv, code, qIn){
   const Tmax = 4.0, step = 0.02;
   const sdH = [], sdV = [];
   for(let T=0; T<=Tmax+1e-9; T+=step){
-    sdH.push(seDesignHorizontal(T, r, q));
-    sdV.push(seDesignVertical(T, r, qv));
+    sdH.push(seDesignHorizontal(T, r, q, code));
+    sdV.push(seDesignVertical(T, r, qv, code));
   }
 
   // --- tabella di sintesi ---
   const f = (v)=>v.toFixed(4).replace('.', ',');
   const minD = 0.2*r.ag;
-  const govH = minimoSdAttivo(q)  && Math.min(...sdH) <= minD + 1e-9;
-  const govV = minimoSdAttivo(qv) && Math.min(...sdV) <= minD + 1e-9;
-  const minTxt = (!minimoSdAttivo(q) && !minimoSdAttivo(qv))
-    ? 'non applicato (q = 1: spettro elastico, §3.2.3.4)'
-    : f(minD) + ' g ' + ((govH||govV) ? '— <b>il minimo governa</b> parte dello spettro' : '— non attivo');
+  const minTxt = !minimoSdAttivo(code)
+    ? 'non applicato (SLO: spettro elastico, §3.2.3.4)'
+    : f(minD) + ' g (§3.2.3.5) · orizz.: ' + testoTratti(trattiMinimo('h', code, r, q)) + ' · vert.: ' + testoTratti(trattiMinimo('v', code, r, qv));
   document.getElementById('designTableBody').innerHTML = `
     <tr><td>Fattore di comportamento q</td><td>${q.toFixed(1).replace('.', ',')}</td><td>${qv.toFixed(1).replace('.', ',')}</td></tr>
     <tr><td>S<sub>d</sub>(T = 0)</td><td>${f(sdH[0])}</td><td>${f(sdV[0])}</td></tr>
-    <tr><td>Plateau S<sub>d</sub>(T<sub>B</sub> ÷ T<sub>C</sub>)</td><td>${f(seDesignHorizontal(r.Tb + 1e-6, r, q))}</td><td>${f(seDesignVertical(0.10, r, qv))}</td></tr>
-    <tr><td>S<sub>d</sub>(T = 1,0 s)</td><td>${f(seDesignHorizontal(1.0, r, q))}</td><td>${f(seDesignVertical(1.0, r, qv))}</td></tr>
-    <tr><td>S<sub>d</sub>(T = 2,0 s)</td><td>${f(seDesignHorizontal(2.0, r, q))}</td><td>${f(seDesignVertical(2.0, r, qv))}</td></tr>
+    <tr><td>Plateau S<sub>d</sub>(T<sub>B</sub> ÷ T<sub>C</sub>)</td><td>${f(seDesignHorizontal(r.Tb + 1e-6, r, q, code))}</td><td>${f(seDesignVertical(0.10, r, qv, code))}</td></tr>
+    <tr><td>S<sub>d</sub>(T = 1,0 s)</td><td>${f(seDesignHorizontal(1.0, r, q, code))}</td><td>${f(seDesignVertical(1.0, r, qv, code))}</td></tr>
+    <tr><td>S<sub>d</sub>(T = 2,0 s)</td><td>${f(seDesignHorizontal(2.0, r, q, code))}</td><td>${f(seDesignVertical(2.0, r, qv, code))}</td></tr>
     <tr><td>Minimo S<sub>d</sub> ≥ 0,2·a<sub>g</sub></td><td colspan="2">${minTxt}</td></tr>
   `;
 
@@ -2274,9 +2410,7 @@ function renderDesignTablesOnly(r, q, qv, code, qIn){
             (analisi lineare). Nel primo tratto la riduzione non è una semplice divisione per q, perché η compare anche
             nel termine correttivo.`;
   }
-  nota += (minimoSdAttivo(q) || minimoSdAttivo(qv))
-    ? ` Per gli spettri ridotti con q > 1 è assunto il minimo <b>S<sub>d</sub>(T) ≥ 0,2·a<sub>g</sub></b> (§3.2.3.5).`
-    : ` Con q = 1 lo spettro di progetto coincide con l'elastico: il minimo 0,2·a<sub>g</sub> del §3.2.3.5 non si applica.`;
+  if(minimoSdAttivo(code)) nota += ' ' + NOTA_MINIMO;
   if(code === 'SLD' || code === 'SLV'){
     nota += ` Per la componente verticale si adotta <b>q = ${v1(qv)}</b> (§7.3.1: q = 1,5 salvo analisi specifiche,
             q = 1,0 per i ponti); l'app non adotta per la verticale un q superiore a quello orizzontale.`;
@@ -2285,16 +2419,6 @@ function renderDesignTablesOnly(r, q, qv, code, qIn){
   nota += ` <b>Componente verticale</b> (§3.2.3.1 e §7.2.2): da considerare nei casi indicati al Cap. 7 e per a<sub>g</sub> ≥ 0,15 g,
             salvo quanto previsto al §7.11 per le opere e i sistemi geotecnici;
             allo ${code} a<sub>g</sub> = ${fmt(r.ag,3)} g ${r.ag >= 0.15 ? '≥' : '&lt;'} 0,15 g.`;
-  // minimo 0,2·a_g oltre lo spettro elastico verticale
-  if(minimoSdAttivo(qv)){
-    let tx = null;
-    for(let T=0.02; T<=4.0+1e-9; T+=0.02){ if(seVertical(T, r.ag, r.F0, r.eta, r.St) < minD){ tx = T; break; } }
-    if(tx !== null){
-      nota += ` <b>Attenzione:</b> per T ≥ ${fmt(tx,2)} s il minimo 0,2·a<sub>g</sub> = ${fmt(minD,4)} g supera lo stesso spettro
-              elastico verticale S<sub>ve</sub>(T): applicato alla lettera, il §3.2.3.5 dà in quel tratto ordinate di progetto
-              maggiori di quelle elastiche.`;
-    }
-  }
   nota += ` La scelta e la giustificazione di q (Tab. 7.3.I e 7.3.II — q = q₀·K<sub>R</sub>, con K<sub>R</sub> = 0,8 per
             costruzioni non regolari in altezza) e l'impiego dello spettro nelle verifiche restano a carico del progettista.`;
   document.getElementById('designNote').innerHTML = nota;
@@ -2306,15 +2430,6 @@ function renderDesignTablesOnly(r, q, qv, code, qIn){
 function renderLiquefaction(){
   const box = document.getElementById('liqResult');
   box.innerHTML = '';
-
-  const topoCat = lastResults.topoCat;
-  if(topoCat !== 'T1'){
-    const div = document.createElement('div');
-    div.className = 'alert alert-warn';
-    div.innerHTML = `<span class="alert-title">Amplificazione topografica attiva (${topoCat})</span>
-      Sito su pendio/rilievo: S<sub>T</sub> = ${fmt(computeSt(topoCat),2)}. Verificare la stabilità del pendio in condizioni sismiche (analisi pseudostatica con k<sub>h</sub>, k<sub>v</sub> calcolati, o analisi agli spostamenti secondo Newmark se richiesto).`;
-    box.appendChild(div);
-  }
 
   if(!document.getElementById('liqEnable').checked) return;
 
@@ -2335,6 +2450,7 @@ function renderLiquefaction(){
   const omissibileFalda = (gw > 15.0);
   const sabbiaSciolta  = (soilType === 'sabbia_sciolta');
 
+  box.innerHTML = '<h3 class="sub-title">Screening liquefazione (preliminare)</h3>';
   let div = document.createElement('div');
   if(omissibileAcc){
     div.className = 'alert alert-ok';
@@ -2711,7 +2827,7 @@ async function s3Aggiorna(){
     else testo = await r.text();
   }catch(e){
     if(id !== s3Richiesta) return;
-    box.innerHTML = `<div class="alert alert-danger">Servizio INGV non raggiungibile (${escapeHtml(e.message)}). Riprovare più tardi con il pulsante «Aggiorna».</div>`;
+    box.innerHTML = `<div class="alert alert-danger">Servizio INGV non raggiungibile (${escapeHtml(e.message)}).<span class="no-print"> Riprovare più tardi con il pulsante «Aggiorna».</span></div>`;
     return;
   }
   if(id !== s3Richiesta) return;
@@ -2883,7 +2999,7 @@ async function s5Aggiorna(){
     if(j.error) throw new Error(j.error.message || 'errore del servizio');
   }catch(e){
     if(id !== s5Richiesta) return;
-    box.innerHTML = `<div class="alert alert-danger">Servizio ISPRA ITHACA non raggiungibile (${escapeHtml(e.message)}). Riprovare più tardi con il pulsante «Aggiorna».</div>`;
+    box.innerHTML = `<div class="alert alert-danger">Servizio ISPRA ITHACA non raggiungibile (${escapeHtml(e.message)}).<span class="no-print"> Riprovare più tardi con il pulsante «Aggiorna».</span></div>`;
     return;
   }
   if(id !== s5Richiesta) return;
@@ -2920,6 +3036,7 @@ document.getElementById('lsSelect').addEventListener('change', renderSelectedLS)
 document.getElementById('spectrumMode').addEventListener('change', renderSelectedLS);
 document.getElementById('designMode').addEventListener('change', renderDesignPanel);
 document.getElementById('qFactor').addEventListener('input', renderDesignPanel);
+CAMPI_CALCOLO.forEach(id=>['input','change'].forEach(ev=>document.getElementById(id).addEventListener(ev, aggiornaStatoInput)));
 document.getElementById('siteName').addEventListener('input', ()=>{
   document.getElementById('rhSite').textContent =
     (document.getElementById('siteName').value || '').trim() || '(non specificato)';
@@ -2998,10 +3115,11 @@ function compilaStampa(){
   document.getElementById('stAllegato').textContent = (allegato ? allegato + ' · ' : '') + INTESTAZIONE_STAMPA;
   document.getElementById('stVersione').textContent = 'SismaSite v' + APP_VERSION + ' (' + APP_VERSION_DATE + ')';
   const tb = document.getElementById('stDati');
+  document.body.classList.toggle('stampa-bloccata', inputModificati());
+  ['stAvvisi','stCoeff','stMinimo'].forEach(id=>{ document.getElementById(id).innerHTML = ''; });
   if(!lastResults){ tb.innerHTML = rigaDato('Calcolo', 'non ancora eseguito'); return; }
   const R = lastResults, nome = (document.getElementById('siteName').value || '').trim();
   const sel = id => { const o = document.getElementById(id); return o.options[o.selectedIndex].text; };
-  const qIn = parseFloat(document.getElementById('qFactor').value);
   const comune = document.getElementById('comuneChip').textContent;
   const testo = id => escapeHtml(document.getElementById(id).textContent);
   tb.innerHTML =
@@ -3014,18 +3132,33 @@ function compilaStampa(){
     (R.vrCorretto ? rigaDato('V<sub>R,eff</sub> usato nel calcolo', fmt(R.VReff,0) + ' anni (minimo della Circolare 7/2019, Tab. C2.4.I)') : '') +
     rigaDato('Categoria di sottosuolo', escapeHtml(sel('soilCat'))) +
     rigaDato('Categoria topografica', escapeHtml(sel('topoCat'))) +
-    rigaDato('Smorzamento ξ · fattore q (SLV)', fmt(R.damping,1) + ' % · ' + (isFinite(qIn) ? fmt(qIn,1) : '–')) +
+    rigaDato('Smorzamento ξ · fattore q (SLV)', fmt(R.damping,1) + ' % · ' + testoQ()) +
     rigaDato('Fonte dei parametri di pericolosità', testo('rhSource')) +
     rigaDato('Nodi del reticolo (ID, coordinate ED50, distanza)', testo('rhNodes')) +
     rigaDato('Data del calcolo · versione', testo('rhDate') + ' · SismaSite v' + APP_VERSION);
+
+  document.getElementById('stAvvisi').innerHTML = '<div class="st-avv-tit">Avvisi e limiti di applicabilità</div><ul>' +
+    elencoAvvisi().map(m=>'<li>' + m + '</li>').join('') + '</ul>';
+  document.getElementById('stCoeff').innerHTML = '<h3 class="sub-title">Coefficienti sismici per pendii naturali, per stato limite</h3>' +
+    '<table class="data-table"><thead><tr><th>Stato limite</th><th>a<sub>max</sub> (g)</th><th>β<sub>s</sub></th><th>k<sub>h</sub></th><th>k<sub>v</sub></th></tr></thead><tbody>' +
+    ['SLD','SLV'].map(c=>{ const r = R.byLS[c]; return `<tr><td>${c}</td><td>${fmt(r.amax,3)}</td><td>${fmt(r.betaS,2)}</td><td>${fmt(r.kh,3)}</td><td>${isFinite(r.kv) ? '±' + fmt(r.kv,3) : '–'}</td></tr>`; }).join('') +
+    '</tbody></table><div class="hint">SLV: Tab. 7.11.I (Circolare §C7.11.3.5). SLD: β<sub>s</sub> pari al valore SLV. SLO e SLC: non riportati, perché la Circolare non indica β<sub>s</sub>; lo SLC è uno SLU e la sua esclusione è una scelta dell\'app.</div>';
+  document.getElementById('stMinimo').innerHTML = '<h3 class="sub-title">Minimo 0,2·a<sub>g</sub>: tratti attivi (0–4 s)</h3>' +
+    '<table class="data-table"><thead><tr><th>Stato limite</th><th>0,2·a<sub>g</sub> (g)</th><th>Orizzontale</th><th>Verticale</th></tr></thead><tbody>' +
+    righeMinimo().map(x=>`<tr><td>${x.code}</td><td>${fmt(x.minD,4)}</td><td>${x.h}</td><td>${x.v}</td></tr>`).join('') + '</tbody></table>';
 
   // legenda e didascalia della mappa
   const tr = (MPS04_POE.find(x=>x[0]===hz.poe) || [10, 475])[1];
   const tit = document.getElementById('stLegendaTit'), img = document.getElementById('stLegendaImg');
   if(hz.attivo){
     tit.innerHTML = 'a<sub>g</sub> (g) · T<sub>R</sub> ' + tr + ' anni';
-    img.src = hzLegendaUrl(); img.alt = 'Legenda della carta di pericolosità MPS04'; img.style.display = '';
-  } else { tit.textContent = ''; img.removeAttribute('src'); img.style.display = 'none'; }
+    img.alt = 'Legenda della carta di pericolosità MPS04';
+    const nota = document.getElementById('stLegendaNota'), aMappa = document.getElementById('hzLegendImg');
+    const mancante = si => { img.style.display = si ? 'none' : ''; nota.hidden = !si; };
+    img.onerror = ()=>mancante(true); img.onload = ()=>mancante(false);
+    mancante(!!aMappa && aMappa.complete && !!aMappa.getAttribute('src') && aMappa.naturalWidth === 0);
+    img.src = hzLegendaUrl();
+  } else { tit.textContent = ''; img.removeAttribute('src'); img.style.display = 'none'; document.getElementById('stLegendaNota').hidden = true; }
   const base = basiMappa && map && map.hasLayer(basiMappa['Satellite (Esri)']) ? 'immagine satellitare © Esri e fornitori' : 'base © OpenStreetMap contributors';
   document.getElementById('stDidascalia').innerHTML =
     '<b>Figura 1</b> – Ubicazione del sito (segnaposto) e maglia del reticolo di riferimento utilizzata (tratteggio). ' +
@@ -3057,7 +3190,7 @@ function entraStampa(){
 function esciStampa(){
   document.getElementById('veloStampa').hidden = true;
   if(!statoStampa) return;
-  document.body.classList.remove('prep-stampa');
+  document.body.classList.remove('prep-stampa', 'stampa-bloccata');
   statoStampa.nascosti.forEach(p=>p.hidden = true);
   [spectrumChart, designChart, famChart, sl4ChartH, sl4ChartV].forEach(c=>{ if(c){ c.options.devicePixelRatio = undefined; c.resize(); } });
   if(map){
@@ -3111,6 +3244,7 @@ async function stampaAllegato(){
     document.getElementById('veloTesto').textContent = 'Preparazione della stampa…';
   } finally {
     btn.disabled = false; btn.textContent = t;
+    aggiornaStatoInput();
   }
   window.print();
   setTimeout(()=>{ document.getElementById('veloStampa').hidden = true; }, 60000);

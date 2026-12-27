@@ -20,7 +20,7 @@ moduli/             moduli di calcolo autonomi, senza interfaccia, riusabili in 
 strumenti/          script che rigenerano i file in dati/ dalle fonti ufficiali
   convert_grid.py · convert_classificazione.py · convert_comuni.py · convert_storica.py · convert_zs9.py
 verifiche/          script di controllo (vedi docs/validazione.md)
-  verifica_dati.py · verifica_numeri.py · verifica_indipendente.py · verifica_allegato_b.py
+  verifica_dati.py · verifica_numeri.py · verifica_indipendente.py · verifica_interfaccia.py · verifica_allegato_b.py
   verifica_zs9.mjs · verifica_zs9.py
 docs/               metodo di calcolo, validazione, sviluppo
 .github/            modelli per segnalare discrepanze di calcolo e proporre funzioni

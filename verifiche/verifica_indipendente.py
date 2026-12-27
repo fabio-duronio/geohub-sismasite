@@ -13,7 +13,8 @@ la catena completa NTC 2018 e la confronta con l'output dell'app nel browser:
      l'inverso della distanza (Allegato A, eq. [2] e [3]);
   4. S_S, C_C (Tab. 3.2.IV), S_T (Tab. 3.2.V), T_B, T_C, T_D, a_max;
   5. beta_s (Tab. 7.11.I), k_h, k_v (§7.11.3.5.2);
-  6. spettro di progetto: SLO = elastico, minimo 0,2·a_g solo con q > 1.
+  6. spettro di progetto: SLO = elastico, minimo 0,2·a_g a SLD, SLV e SLC anche
+     con q = 1 (§3.2.3.5, lettura letterale). Allo SLD beta_s = valore SLV.
 
 Più alcuni controlli puntuali sui casi limite segnalati nella revisione v1.5.1
 (T*_C minimo del reticolo, punto in mare, overflow su mobile).
@@ -139,8 +140,12 @@ def ntc(ret, lat_wgs, lon_wgs, cat, topo, VN, CU):
         else:
             beta = None   # Tab. 7.11.I non definita oltre 0,4 g
         kh = beta * amax if beta is not None else None
-        res[sl] = dict(TR=TR, ag=ag, F0=F0, Tc0=Tc0, Ss=Ss, Cc=Cc, Tc=Cc * Tc0, Tb=Cc * Tc0 / 3,
+        if sl == "SLD":
+            kh = None   # posto dopo lo SLV: beta_s SLD = beta_s SLV (§C7.11.3.5)
+        res[sl] = dict(beta=beta, TR=TR, ag=ag, F0=F0, Tc0=Tc0, Ss=Ss, Cc=Cc, Tc=Cc * Tc0, Tb=Cc * Tc0 / 3,
                        Td=4 * ag + 1.6, amax=amax, kh=kh, metodo=h["metodo"])
+    beta_slv = res["SLV"]["beta"]
+    res["SLD"]["kh"] = beta_slv * res["SLD"]["amax"] if beta_slv is not None else None
     return res
 
 # ---------------------------------------------------------------- siti
@@ -228,7 +233,7 @@ def main():
             page.fill("#vn", "50"); page.select_option("#cu", "1.0")
             page.evaluate("() => runCalculation()")
             d = page.evaluate("""() => { const r = lastResults.byLS.SLO, out = [];
-                for(const T of [0, 0.5, 1, 2, 3, 4]) out.push([seDesignHorizontal(T, r, 1.0),
+                for(const T of [0, 0.5, 1, 2, 3, 4]) out.push([seDesignHorizontal(T, r, 1.0, 'SLO'),
                      seHorizontal(T, r.ag, r.S, r.F0, r.Tb, r.Tc, r.Td, r.eta), 0.2*r.ag]);
                 return out; }""")
             if any(abs(x - y) > 1e-12 for x, y, _ in d):
