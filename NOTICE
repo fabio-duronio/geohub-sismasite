@@ -46,9 +46,9 @@ Licenze commerciali diverse dalla AGPL sono disponibili su richiesta
 all'autore. / Commercial licenses other than the AGPL are available from the
 author on request.
 
-I dati di pericolosità sismica (dati/grid-data.json) derivano dagli Open Data del
-Ministero delle Infrastrutture e dei Trasporti (Allegato B al D.M. 14/01/2008)
-e restano soggetti alle condizioni della fonte originale.
+I dati di pericolosità sismica (dati/grid-data.json) sono quelli dell'Allegato B
+al D.M. 14/01/2008: reticolo estratto da Spettri-NTC 1.0.3 (CSLP, 10.751 nodi, 6 decimali), in attesa del riscontro incrociato con dataset MIT / PDF Allegato B al D.M. 14/01/2008.
+Restano soggetti alle condizioni della fonte originale.
 
 -------------------------------------------------------------------------
 DATI DI TERZI (dalla v1.5.0) — non coperti dalla licenza AGPL del codice

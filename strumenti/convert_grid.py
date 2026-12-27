@@ -329,7 +329,7 @@ def detect_ag_unit_and_fix(parsed):
     return parsed
 
 
-def build_columnar(parsed, decimals_coord=4, decimals_val=4, source_label="reticolo importato"):
+def build_columnar(parsed, decimals_coord=6, decimals_val=6, source_label="reticolo importato"):
     n = parsed["n"]
     tr_values = parsed["tr_values"]
 
@@ -355,10 +355,11 @@ def main():
     ap = argparse.ArgumentParser(description="Converte il reticolo ufficiale NTC (Excel o TXT/CSV) in grid-data.json colonnare.")
     ap.add_argument("input", help="File sorgente: .xls, .xlsx, .csv o .txt")
     ap.add_argument("output", help="File JSON di destinazione (es. grid-data.json)")
+    ap.add_argument("--source-label", default=None, help="Fonte da scrivere in meta.source (obbligatorio se il file non è quello ufficiale MIT)")
     ap.add_argument("--sheet", default=None, help="Nome del foglio Excel da usare (default: auto-rilevato)")
     ap.add_argument("--header-row", type=int, default=None, help="Indice (0-based) della riga di intestazione nel foglio Excel (default: auto-rilevato)")
-    ap.add_argument("--decimals-coord", type=int, default=4, help="Decimali per lat/lon (default 4, ~11 m)")
-    ap.add_argument("--decimals-val", type=int, default=4, help="Decimali per ag/F0/Tc* (default 4, come la fonte ufficiale)")
+    ap.add_argument("--decimals-coord", type=int, default=6, help="Decimali per lat/lon (default 6, precisione della fonte)")
+    ap.add_argument("--decimals-val", type=int, default=6, help="Decimali per ag/F0/Tc* (default 6: nessun troncamento della fonte)")
     ap.add_argument("--force-ag-unit", choices=["g", "g10"], default=None, help="Forza l'unità di ag invece di rilevarla automaticamente ('g10' = valori espressi come g/10)")
     args = ap.parse_args()
 
@@ -379,7 +380,7 @@ def main():
     else:
         parsed = detect_ag_unit_and_fix(parsed)
 
-    grid = build_columnar(parsed, args.decimals_coord, args.decimals_val, source_label)
+    grid = build_columnar(parsed, args.decimals_coord, args.decimals_val, args.source_label or source_label)
 
     with open(args.output, "w", encoding="utf-8") as f:
         json.dump(grid, f, ensure_ascii=False, separators=(",", ":"))

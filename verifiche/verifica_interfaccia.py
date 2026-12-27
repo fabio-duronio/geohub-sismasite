@@ -72,7 +72,7 @@ P, S = CSV % "esportaParametriCsv", CSV % "esportaSpettriCsv"
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    pg = b.new_page(viewport={"width": 1500, "height": 1000})
+    pg = b.new_page(bypass_csp=True, viewport={"width": 1500, "height": 1000})
     pg.route("**/*", rotta)
     errori = []
     pg.on("pageerror", lambda e: errori.append(str(e)))
@@ -120,7 +120,7 @@ with sync_playwright() as p:
     prova("assi senza trattino basso", "[spectrumChart,famChart,sl4ChartH,sl4ChartV,designChart].every(c=>c && !c.options.scales.y.title.text.includes('_'))", pg)
     prova("curve dei 4 stati limite distinguibili senza colore", "!!sl4ChartH && new Set(sl4ChartH.data.datasets.map(d=>String(d.borderDash)+'|'+d.pointStyle)).size === 4", pg)
     prova("«Aggiorna» escluso dalla stampa", "/class=\"no-print\">\\s*Riprovare/.test(String(s3Aggiorna)) && /class=\"no-print\">\\s*Riprovare/.test(String(s5Aggiorna))", pg)
-    prova("data della versione 1.12.0", "APP_VERSION==='1.12.0' && APP_VERSION_DATE==='2026-12-27'", pg)
+    prova("data della versione 1.12.1", "APP_VERSION==='1.12.1' && APP_VERSION_DATE==='2026-12-27'", pg)
     calcola(pg)
     pg.fill("#qFactor", "2.0")
     prova("q modificato: avviso sopra il grafico di progetto", "(()=>{const a=document.getElementById('staleDesign'); return !!a && !a.hidden && a.textContent.includes('Anteprima non consolidata') && !!(a.compareDocumentPosition(document.getElementById('designChart')) & Node.DOCUMENT_POSITION_FOLLOWING);})()", pg)

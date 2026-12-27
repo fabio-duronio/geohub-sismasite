@@ -2,11 +2,13 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
+<!-- CSP: elenco dei soli server usati. Limite dichiarato: gli script interni restano consentiti ('unsafe-inline'). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://unpkg.com https://*.tile.openstreetmap.org https://server.arcgisonline.com https://mps04-ws.pi.ingv.it; connect-src 'self' https://webservices.ingv.it https://sinacloud.isprambiente.it; object-src 'none'; base-uri 'self'">
 
 <!-- Leaflet: foglio di stile PRIMA di qualunque CSS personalizzato -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
 <!-- Leaflet: script caricato nell'HEAD, prima degli script di calcolo dell'app -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SismaSite · Parametri sismici del sito NTC 2018</title>
@@ -28,7 +30,7 @@
 <meta property="og:image:alt" content="SismaSite: logo, descrizione e spettri elastici di esempio SLO, SLD, SLV e SLC">
 <meta name="twitter:card" content="summary_large_image">
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js" integrity="sha384-G436+Z2nlA8+PNoeRvWdxKbvOf8E/y+lYxqht2iBwNHTQDV5CJr3+AGVj8fGZi5t" crossorigin="anonymous"></script>
 <script src="moduli/zs9.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -385,7 +387,7 @@
 
   <!-- ================= SOLO STAMPA: frontespizio e dati del sito ================= -->
   <div class="print-only st-testata">
-    <div class="st-allegato" id="stAllegato">GeoHub-SismaSite – Pericolosità sismica di base</div>
+    <div class="st-allegato" id="stAllegato"></div>
     <h1 class="st-titolo">Pericolosità sismica di base e parametri sismici del sito</h1>
     <div class="st-norma">D.M. 17/01/2018 (NTC 2018) · Circolare 21/01/2019, n. 7 · Allegati A e B al D.M. 14/01/2008</div>
   </div>
@@ -525,6 +527,7 @@
       <div class="map-foot">
         <span>Carta di pericolosità: INGV, modello MPS04 (Meletti et al., 2006), <a href="https://data.ingv.it/dataset/193" target="_blank" rel="noopener">CC BY 4.0</a> · I parametri sono calcolati dal reticolo di riferimento (Allegato B), non dalla carta.</span>
         <span id="mapLockHint" class="no-print"></span>
+        <span id="notaPrivacy">Il calcolo avviene nel browser. Il caricamento della mappa (OpenStreetMap, Esri) e della carta MPS04 (WMS INGV) trasmette a quei server le coordinate dell'area visualizzata, centrata sul sito, e l'indirizzo IP. Librerie e caratteri arrivano da server esterni, che ricevono l'indirizzo IP. Le coordinate del sito vanno a INGV (eventi) e ISPRA (faglie) solo premendo il pulsante.</span>
       </div>
     </section>
   </div>
@@ -746,7 +749,7 @@
               <select id="s3Mag"><option value="2.0">2,0</option><option value="2.5" selected>2,5</option><option value="3.0">3,0</option><option value="3.5">3,5</option><option value="4.0">4,0</option></select>
               <label for="s3Anno">Dal</label>
               <input type="number" id="s3Anno" value="1985" min="1985" step="1" style="width:84px;">
-              <button class="btn btn-sm" id="s3Btn">Aggiorna</button>
+              <button class="btn btn-sm" id="s3Btn">Interroga INGV (invia le coordinate)</button>
             </div>
             <div id="s3Body"><div class="hint">In attesa del calcolo…</div></div>
           </div>
@@ -773,7 +776,7 @@
             <div class="chart-toolbar no-print">
               <label for="s5Raggio">Raggio di ricerca (non normativo)</label>
               <select id="s5Raggio"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="20">20 km</option></select>
-              <button class="btn btn-sm" id="s5Btn">Aggiorna</button>
+              <button class="btn btn-sm" id="s5Btn">Interroga ISPRA (invia le coordinate)</button>
             </div>
             <div id="s5Body"><div class="hint">In attesa del calcolo…</div></div>
           </div>
@@ -793,7 +796,7 @@
       <li><b>Parametri di pericolosità.</b> a<sub>g</sub>, F<sub>0</sub> e T*<sub>C</sub> sono ricavati dal reticolo dell'Allegato B al D.M. 14/01/2008 secondo l'Allegato A: interpolazione logaritmica in T<sub>R</sub> per i 4 vertici della maglia che contiene il sito, quindi media pesata con l'inverso delle distanze. Per le isole escluse dal reticolo si adottano i valori costanti della Tabella 2 dell'Allegato B.</li>
       <li><b>Amplificazione.</b> S<sub>S</sub> e C<sub>C</sub> da NTC 2018, Tab. 3.2.IV; S<sub>T</sub> da Tab. 3.2.V, assunto pari al valore massimo, in sommità del pendio o in cresta del rilievo (configurazioni prevalentemente bidimensionali di altezza maggiore di 30 m, §3.2.2; decremento lineare fino a 1,0 alla base, §3.2.3.2.1); T<sub>C</sub> = C<sub>C</sub>·T*<sub>C</sub>, T<sub>B</sub> = T<sub>C</sub>/3, T<sub>D</sub> = 4·a<sub>g</sub>/g + 1,6 s; η = √(10/(5 + ξ)) ≥ 0,55.</li>
       <li><b>Spettri elastici.</b> Componente orizzontale secondo il §3.2.3.2.1, formula [3.2.2]; componente verticale secondo il §3.2.3.2.2, formule [3.2.8] e [3.2.9] (F<sub>v</sub> = 1,35·F<sub>0</sub>·(a<sub>g</sub>/g)<sup>0,5</sup>, S<sub>S</sub> = 1, T<sub>B</sub> = 0,05 s, T<sub>C</sub> = 0,15 s, T<sub>D</sub> = 1,0 s; nel primo tratto compare 1/(η·F<sub>0</sub>), per cui S<sub>ve</sub>(0) = a<sub>g</sub>·S<sub>T</sub>·F<sub>v</sub>/F<sub>0</sub>). Gli spettri per i 9 periodi di ritorno del reticolo sono riferiti a sottosuolo di categoria A, superficie T1 e ξ = 5 %.</li>
-      <li><b>Spettri di progetto.</b> Per lo SLO lo spettro di progetto coincide con quello elastico (§3.2.3.4). Per SLD e SLV si sostituisce η con 1/q (§3.2.3.5), per lo SLD q è limitato a 1,5. Per lo SLC l'analisi lineare con q non è prevista (Tab. 7.3.I): è riportato lo spettro elastico (q = 1,0). Il minimo S<sub>d</sub>(T) ≥ 0,2·a<sub>g</sub> (§3.2.3.5) è applicato a SLD, SLV e SLC anche con q = 1 (lettura letterale e cautelativa): può superare l'ordinata elastica; scelta in attesa del controllo su Spettri-NTC a q = 1, T = 4 s. Per la componente verticale q = 1,5 salvo analisi specifiche (§7.3.1; q = 1,0 per i ponti), non superiore al q orizzontale adottato; la componente verticale va considerata nei casi del §7.2.2 e per a<sub>g</sub> ≥ 0,15 g (§3.2.3.1), salvo quanto previsto al §7.11 per le opere e i sistemi geotecnici.</li>
+      <li><b>Spettri di progetto.</b> Per lo SLO lo spettro di progetto coincide con quello elastico (§3.2.3.4). Per SLD e SLV si sostituisce η con 1/q (§3.2.3.5), per lo SLD q è limitato a 1,5. Per lo SLC l'analisi lineare con q non è prevista (Tab. 7.3.I): è riportato lo spettro elastico (q = 1,0). Il minimo S<sub>d</sub>(T) ≥ 0,2·a<sub>g</sub> (§3.2.3.5) è applicato a SLD, SLV e SLC anche con q = 1 (lettura letterale e cautelativa): può superare l'ordinata elastica. Sulla componente verticale, dove il minimo governa, l'app differisce volutamente da Spettri-NTC 1.0.3, che non lo applica: quel tratto è escluso dalla verifica per confronto con il foglio. Per la componente verticale q = 1,5 salvo analisi specifiche (§7.3.1; q = 1,0 per i ponti), non superiore al q orizzontale adottato; la componente verticale va considerata nei casi del §7.2.2 e per a<sub>g</sub> ≥ 0,15 g (§3.2.3.1), salvo quanto previsto al §7.11 per le opere e i sistemi geotecnici.</li>
       <li><b>Coefficienti sismici.</b> a<sub>max</sub> = S<sub>S</sub>·S<sub>T</sub>·a<sub>g</sub>; k<sub>h</sub> = β<sub>s</sub>·a<sub>max</sub>/g e k<sub>v</sub> = ±0,5·k<sub>h</sub>, con β<sub>s</sub> da NTC 2018, Tab. 7.11.I (§7.11.3.5.2), per le verifiche pseudostatiche di stabilità dei pendii agli stati limite ultimi; non si applicano ai muri di sostegno (§7.11.6.2.1). Per a<sub>g</sub> &gt; 0,4 g la tabella non definisce β<sub>s</sub> e i coefficienti non sono calcolati. Allo SLD β<sub>s</sub> è posto uguale al valore SLV: è il minimo ammesso dalla Circolare 7/2019, §C7.11.3.5 (intervallo [β<sub>s</sub>(SLV); 1,0]), quindi non il più cautelativo. Per fronti di scavo e rilevati valgono i coefficienti del §7.11.4.</li>
       <li><b>Magnitudo di riferimento M<sub>w</sub> (parametro informativo per le valutazioni di liquefazione).</b> Non entra nel calcolo dell'azione sismica (NTC 2018, §3.2). <i>Prescrizioni delle Linee guida LQ v1.0 (pag. 30–31):</i> sito interno a una zona della zonazione ZS9 (appartenenza geometrica al poligono) → M<sub>w</sub> = M<sub>w,max</sub> della zona (Tab. A1.1); sito esterno → distanze minime R<sub>i</sub> dalle zone e M<sub>s,i</sub> = 1 + 3·log<sub>10</sub>R<sub>i</sub> (R<sub>i</sub> in km), con disaggregazione se nessuna zona soddisfa M<sub>s,i</sub> &lt; M<sub>i</sub>. <i>Criteri applicativi di GeoHub:</i> R<sub>i</sub> per tutte le 36 zone, come distanza minima dal poligono sull'ellissoide WGS84; M<sub>w</sub> = massima M<sub>i</sub> fra le sole zone con M<sub>s,i</sub> &lt; M<sub>i</sub> (criterio applicativo di GeoHub, interpretazione operativa delle Linee guida); nessuna M<sub>w</sub> se nessuna zona è ammissibile; sul confine comune di più zone la M<sub>w,max</sub> più alta (scelta prudenziale); avviso informativo se la distanza da un confine è minore di max(w<sub>i</sub>; 0,5 km), con w<sub>i</sub> fascia di incertezza dei confini dell'INGV (App. 2 a ZS9, Fig. 19) e 0,5 km soglia minima convenzionale e cautelativa. Il file ZS9 non dichiara il datum: le coordinate sono usate senza trasformazione e l'incertezza di posizione è segnalata.</li>
     </ol>
@@ -807,7 +810,8 @@
 
     <h3>Dati e fonti</h3>
     <ul>
-      <li>Reticolo di riferimento: Ministero delle Infrastrutture e dei Trasporti, Open Data, dataset «Parametri Spettrali Sismici» (Allegato B al D.M. 14/01/2008).</li>
+      <li>Dati dei nodi (Allegato B al D.M. 14/01/2008): reticolo estratto da Spettri-NTC 1.0.3 (CSLP, 10.751 nodi, 6 decimali), in attesa del riscontro incrociato con dataset MIT / PDF Allegato B al D.M. 14/01/2008.</li>
+      <li><b>Perimetro della verifica.</b> Formule di interpolazione e spettri di risposta confrontati con Spettri-NTC 1.0.3 (Sulmona e Milano, SLV, suolo A, T1, q = 1; escluso il tratto verticale governato da 0,2·a<sub>g</sub>) e con ricalcolo indipendente. Il confronto non verifica in modo indipendente la tabella dei nodi, finché non sarà confrontata con il file MIT o con il PDF dell'Allegato B.</li>
       <li>Carta di pericolosità in Figura 1: Meletti C., Montaldo V., Stucchi M., Martinelli F. (2006). Database della pericolosità sismica MPS04. INGV, doi:10.13127/sh/mps04/db, CC BY 4.0. Basi cartografiche: © OpenStreetMap contributors (ODbL); © Esri e fornitori.</li>
       <li>Comuni: ISTAT, Confini delle unità amministrative a fini statistici al 1° gennaio 2026 (versione generalizzata), CC BY 4.0. Classificazione sismica: Dipartimento della Protezione Civile, Classificazione sismica aggiornata a maggio 2025, CC BY 4.0.</li>
       <li>Eventi strumentali: INGV, servizio FDSN webservices.ingv.it (catalogo ISIDe), CC BY 4.0.</li>
@@ -939,7 +943,7 @@ function hzInit(){
           <input type="checkbox" id="hzOn" checked aria-label="Mostra la carta di pericolosità"></span></div>
         <div class="hz-body">
           <div class="hz-row"><span class="hz-small">Periodo di ritorno (probabilità di eccedenza in 50 anni)</span>
-            <select id="hzPoe" aria-label="Periodo di ritorno della carta">${MPS04_POE.map(([p,t])=>`<option value="${p}">T_R ${t} anni (${p} % in 50 anni)</option>`).join('')}</select></div>
+            <select id="hzPoe" aria-label="Periodo di ritorno della carta">${MPS04_POE.map(([p,t])=>`<option value="${p}">Periodo di ritorno ${t} anni (${p} % in 50 anni)</option>`).join('')}</select></div>
           <label><input type="checkbox" id="hzSegui" checked> Segui lo stato limite selezionato</label>
           <div class="hz-row"><span class="hz-small">Percentile</span>
             <select id="hzPerc" aria-label="Percentile"><option value="16">16°</option><option value="50" selected>50° (mediana)</option><option value="84">84°</option></select></div>
@@ -1222,7 +1226,7 @@ function islandAt(lat, lon){
   return null;
 }
 
-const APP_VERSION = '1.12.0';
+const APP_VERSION = '1.12.1';
 const APP_VERSION_DATE = '2026-12-27';
 
 let GRID = null;      // rappresentazione interna unificata: {meta, count, id[], lon[], lat[], ag[t][i], F0[t][i], Tc[t][i]}
@@ -1315,7 +1319,7 @@ function updateGridStatusLabel(sourceLabel){
       (sourceLabel ? ` (fonte dichiarata nel file: ${escapeHtml(sourceLabel)})` : '') + `.`;
   } else {
     el.innerHTML = `<b>Il file grid-data.json attualmente caricato è un reticolo dimostrativo a soli ${n} nodi.</b> ` +
-      `Per uso professionale, generare il reticolo ufficiale a 10.751 nodi (Allegato B, Open Data MIT/INGV) con lo script <code>convert_grid.py</code> incluso — vedi i commenti nello script per il formato del file di input.`;
+      `Per uso professionale, generare il reticolo ufficiale a 10.751 nodi (Allegato B) con lo script <code>convert_grid.py</code> incluso — vedi i commenti nello script per il formato del file di input.`;
   }
 }
 
@@ -1329,7 +1333,7 @@ function haversineKm(lat1,lon1,lat2,lon2){
 function clamp(v,lo,hi){ return Math.min(hi, Math.max(lo, v)); }
 
 /* Conversione di datum WGS84 -> ED50 (v1.5.1).
-   Le coordinate dei nodi del reticolo (Allegato B, spettri2008.xls) sono in
+   Le coordinate dei nodi del reticolo (Allegato B) sono in
    ED50, mentre l'input (mappa, GPS) è WGS84: in Italia lo scarto è di circa
    100–150 m. Si usa la trasformazione di Molodensky ridotta con i parametri
    medi ED50 -> WGS84 per l'Europa occidentale (EPSG:1133: dX=-87, dY=-98,
@@ -1675,8 +1679,8 @@ function qVerticaleAdottato(codeQ, qOrizz){
 }
 
 /* Minimo S_d(T) ≥ 0,2·a_g (frase di chiusura del §3.2.3.5): applicato a SLD,
-   SLV e SLC qualunque sia q, anche q = 1 (lettura letterale e cautelativa, in
-   attesa di controllo su Spettri-NTC). Non si applica allo SLO (§3.2.3.4).
+   SLV e SLC qualunque sia q, anche q = 1, su entrambe le componenti (lettura
+   letterale e cautelativa). Sulla verticale Spettri-NTC 1.0.3 non lo applica. Non si applica allo SLO (§3.2.3.4).
    Con q = 1 lo spettro non ridotto è quello elastico con η da smorzamento. */
 function minimoSdAttivo(code){ return code !== 'SLO'; }
 
@@ -1949,7 +1953,7 @@ function testoQ(){
   return fmt(q.used,1) + (q.limitato ? ' (inserito: ' + (q.raw === '' ? 'vuoto' : q.raw.replace('.', ',')) + '; intervallo ammesso dall\'app 1–6)' : '');
 }
 
-const NOTA_MINIMO = '<b>Minimo S<sub>d</sub> ≥ 0,2·a<sub>g</sub> (NTC 2018, §3.2.3.5).</b> È applicato a SLD, SLV e SLC anche con q = 1, per lettura letterale e cautelativa della frase di chiusura del paragrafo. Ai periodi lunghi, soprattutto per la componente verticale, può superare anche di molto l\'ordinata elastica. La scelta resta in attesa del controllo su Spettri-NTC a q = 1, T = 4 s.';
+const NOTA_MINIMO = '<b>Minimo S<sub>d</sub> ≥ 0,2·a<sub>g</sub> (NTC 2018, §3.2.3.5).</b> È applicato a SLD, SLV e SLC anche con q = 1, per lettura letterale e cautelativa della frase di chiusura del paragrafo, che non distingue tra componente orizzontale e verticale. Ai periodi lunghi, soprattutto per la componente verticale, può superare anche di molto l\'ordinata elastica. <b>Dove il minimo governa la componente verticale, l\'app differisce volutamente da Spettri-NTC 1.0.3, che non vi applica il minimo: quel tratto è escluso dalla verifica per confronto con il foglio.</b>';
 const NOTA_7114 = '<b>Fronti di scavo e rilevati (§7.11.4).</b> I k<sub>h</sub>, k<sub>v</sub> riportati usano la Tab. 7.11.I (pendii naturali) e non valgono per scavi e rilevati. Per questi, in mancanza di studi specifici: β<sub>s</sub> = 0,38 allo SLV e 0,47 allo SLD, con γ<sub>R</sub> = 1,2. La Circolare §C7.11.4 riferisce tali valori ai cinematismi di scorrimento nei terreni, ammette valori maggiori (fino a 1) allo SLD con elementi sensibili agli spostamenti presso l\'opera e ne richiede di maggiori per scavi in ammassi rocciosi. L\'app non calcola questi casi.';
 function notaBetaSld(){
   const v = lastResults.byLS.SLV.betaS;
@@ -2179,6 +2183,10 @@ function qDiProgetto(code){
   const q = qAdottato(code, qLetto().used);
   return {q, qv: qVerticaleAdottato(code, q)};
 }
+/* k_h, k_v per pendii: la Circolare non indica β_s per SLO e SLC, che quindi non si riportano
+   (lo SLC è uno SLU: la sua esclusione è una scelta dell'app). */
+function conCoefficientiPendio(code){ return code === 'SLD' || code === 'SLV'; }
+
 function esportaParametriCsv(){
   if(!lastResults || inputModificati()){ aggiornaStatoInput(); return; }
   const R = lastResults, sel = id => { const o = document.getElementById(id); return o.options[o.selectedIndex].text; };
@@ -2201,10 +2209,11 @@ function esportaParametriCsv(){
   ];
   LIMIT_STATES.forEach(ls=>{
     const r = R.byLS[ls.code], qq = qDiProgetto(ls.code);
+    const senzaK = r.betaFuoriTabella || !conCoefficientiPendio(ls.code);
     righe.push([ls.code, fmt(ls.pvr*100,0), fmt(r.TR,1), fmt(r.TRadottato,0), fmt(r.ag,4), fmt(r.F0,3), fmt(r.Tc0,3),
       fmt(r.Ss,3), fmt(r.Cc,3), fmt(r.St,2), fmt(r.S,3), fmt(r.Tb,3), fmt(r.Tc,3), fmt(r.Td,3), fmt(r.eta,3),
-      fmt(r.amax,4), r.betaFuoriTabella ? '' : fmt(r.betaS,2), r.betaFuoriTabella ? '' : fmt(r.kh,4),
-      r.betaFuoriTabella ? '' : fmt(r.kv,4), fmt(qq.q,2), fmt(qq.qv,2)]);
+      fmt(r.amax,4), senzaK ? '' : fmt(r.betaS,2), senzaK ? '' : fmt(r.kh,4),
+      senzaK ? '' : fmt(r.kv,4), fmt(qq.q,2), fmt(qq.qv,2)]);
   });
   righe.push([], ['Avvisi e limiti di applicabilità']);
   elencoAvvisi().forEach(m=>righe.push([testoPiano(m)]));
@@ -2255,8 +2264,8 @@ function renderSelectedLS(){
   document.getElementById('kpiAmax').textContent = fmt(r.amax, 3);
   document.getElementById('kpiSs').textContent = fmt(r.Ss, 3);
   document.getElementById('kpiCc').textContent = fmt(r.Cc, 3);
-  document.getElementById('kpiKh').textContent = fmt(r.kh, 3);
-  document.getElementById('kpiKv').textContent = isFinite(r.kv) ? '±' + fmt(r.kv, 3) : '–';
+  document.getElementById('kpiKh').textContent = conCoefficientiPendio(code) ? fmt(r.kh, 3) : '–';
+  document.getElementById('kpiKv').textContent = conCoefficientiPendio(code) && isFinite(r.kv) ? '±' + fmt(r.kv, 3) : '–';
   document.getElementById('ampliLsLabel').textContent = '· ' + code;
   document.querySelectorAll('.lsNome').forEach(el=>el.textContent = code);
   document.querySelectorAll('#hazardTableBody tr').forEach((tr,i)=>tr.classList.toggle('hl', LIMIT_STATES[i] && LIMIT_STATES[i].code === code));
@@ -2276,10 +2285,11 @@ function renderSelectedLS(){
 
   document.getElementById('outTopo').textContent = lastResults.topoCat;
   const khSLV = lastResults.byLS['SLV'].kh;
-  document.getElementById('outKh2').innerHTML = fmt(r.kh,3) + ((code === 'SLO' || code === 'SLD')
-    ? ` <small style="color:var(--slate-500);">(${code === 'SLD' ? 'β<sub>s</sub> = valore SLV, minimo ammesso' : 'Tab. 7.11.I riferita agli SLU'}; allo SLV k<sub>h</sub> = ${fmt(khSLV,3)})</small>` : '');
+  document.getElementById('outKh2').innerHTML = !conCoefficientiPendio(code)
+    ? `– <small style="color:var(--slate-500);">(non riportato allo ${code}; allo SLV k<sub>h</sub> = ${fmt(khSLV,3)})</small>`
+    : fmt(r.kh,3) + (code === 'SLD' ? ` <small style="color:var(--slate-500);">(β<sub>s</sub> = valore SLV, minimo ammesso; allo SLV k<sub>h</sub> = ${fmt(khSLV,3)})</small>` : '');
   document.getElementById('noteKh').innerHTML = notaBetaSld() + '<br>' + NOTA_7114;
-  document.getElementById('outKv2').textContent = isFinite(r.kv) ? '±' + fmt(r.kv,3) : '–';
+  document.getElementById('outKv2').textContent = conCoefficientiPendio(code) && isFinite(r.kv) ? '±' + fmt(r.kv,3) : '–';
 
   // costruzione spettro
   const TArray = periodiSpettro([r.Tb, r.Tc, r.Td, 0.05, 0.15, 1.0]);
@@ -2356,7 +2366,7 @@ function renderDesignPanel(){
   });
 
   const nomi = {'S_e orizzontale (elastico)':'S<sub>e</sub> elastico orizzontale', 'S_d orizzontale (progetto)':'S<sub>d</sub> di progetto orizzontale, q = ' + fmt(q,1),
-                'S_ve verticale (elastico)':'S<sub>ve</sub> elastico verticale', 'S_dv verticale (progetto)':'S<sub>d,v</sub> di progetto verticale, q = ' + fmt(qv,1),
+                'S_ve verticale (elastico)':'S<sub>ve</sub> elastico verticale', 'S_dv verticale (progetto)':'S<sub>dv</sub> di progetto verticale, q = ' + fmt(qv,1),
                 'minimo 0,2·ag':'minimo 0,2·a<sub>g</sub>'};
   document.getElementById('designLegend').innerHTML = datasets.map(d=>`<span>${campione(d.borderColor, d)}${nomi[d.label]}</span>`).join('');
   designChart.data.datasets.forEach(d=>{ d.label = d.label.replace('S_dv','Sdv').replace('S_ve','Sve').replace('S_d','Sd').replace('S_e','Se'); });
@@ -2557,7 +2567,21 @@ let inqSito = null;    // {lat, lon} dell'ultimo calcolo
 let s2FuoriTerra = false;   // true se il punto non ricade in alcun comune né entro 2 km (mare)
 function aggiornaInquadramento(lat, lon){
   inqSito = {lat, lon};
-  s2Aggiorna(); s6Aggiorna(); s3Aggiorna(); s4Aggiorna(); s5Aggiorna();
+  s2Aggiorna(); s6Aggiorna(); s4Aggiorna();
+  // eventi INGV e faglie ITHACA partono solo su clic: il nuovo sito annulla le risposte precedenti
+  s3Richiesta++; s5Richiesta++; s5Chiesto = false;
+  const lay = layerInquadramento(); if(lay) lay.faglie.clearLayers();
+  document.getElementById('s3Body').innerHTML = nonInterrogato('Interroga INGV', 'INGV');
+  document.getElementById('s5Body').innerHTML = nonInterrogato('Interroga ISPRA', 'ISPRA');
+}
+function nonInterrogato(pulsante, ente){
+  return `<div class="hint"><b>Non interrogato.</b><span class="no-print"> Premendo «${pulsante}» le coordinate del sito vengono inviate a ${ente}.</span></div>`;
+}
+/* Messaggio di errore di un servizio esterno, senza testo tecnico del browser */
+function motivoRete(e){
+  if(e && e.name === 'AbortError') return ' (tempo scaduto)';
+  const m = e && /^HTTP (\d+)$/.exec(e.message);
+  return m ? ' (errore ' + m[1] + ' del server)' : '';
 }
 
 /* ------------------------------------------------------------------
@@ -2827,7 +2851,7 @@ async function s3Aggiorna(){
     else testo = await r.text();
   }catch(e){
     if(id !== s3Richiesta) return;
-    box.innerHTML = `<div class="alert alert-danger">Servizio INGV non raggiungibile (${escapeHtml(e.message)}).<span class="no-print"> Riprovare più tardi con il pulsante «Aggiorna».</span></div>`;
+    box.innerHTML = `<div class="alert alert-danger">Servizio INGV non raggiungibile${motivoRete(e)}.<span class="no-print"> Riprovare più tardi con il pulsante «Interroga INGV».</span></div>`;
     return;
   }
   if(id !== s3Richiesta) return;
@@ -2980,12 +3004,14 @@ function ultimaAttivita(q){
   return escapeHtml(q) + (d ? ' – ' + d : '');
 }
 let s5Richiesta = 0;
+let s5Chiesto = false;   // il cambio di raggio ripete la richiesta solo se già fatta
 async function s5Aggiorna(){
   if(!inqSito) return;
   const box = document.getElementById('s5Body');
   const {lat, lon} = inqSito;
   const R = parseFloat(document.getElementById('s5Raggio').value);
   const id = ++s5Richiesta;
+  s5Chiesto = true;
   const lay = layerInquadramento(); if(lay) lay.faglie.clearLayers();
   const params = new URLSearchParams({geometry:`${lon},${lat}`, geometryType:'esriGeometryPoint', inSR:'4326',
     distance:String(R*1000), units:'esriSRUnit_Meter', spatialRel:'esriSpatialRelIntersects',
@@ -2999,7 +3025,7 @@ async function s5Aggiorna(){
     if(j.error) throw new Error(j.error.message || 'errore del servizio');
   }catch(e){
     if(id !== s5Richiesta) return;
-    box.innerHTML = `<div class="alert alert-danger">Servizio ISPRA ITHACA non raggiungibile (${escapeHtml(e.message)}).<span class="no-print"> Riprovare più tardi con il pulsante «Aggiorna».</span></div>`;
+    box.innerHTML = `<div class="alert alert-danger">Servizio ISPRA ITHACA non raggiungibile${motivoRete(e)}.<span class="no-print"> Riprovare più tardi con il pulsante «Interroga ISPRA».</span></div>`;
     return;
   }
   if(id !== s5Richiesta) return;
@@ -3025,7 +3051,7 @@ async function s5Aggiorna(){
 
 document.getElementById('s3Btn').addEventListener('click', s3Aggiorna);
 document.getElementById('s5Btn').addEventListener('click', s5Aggiorna);
-document.getElementById('s5Raggio').addEventListener('change', s5Aggiorna);
+document.getElementById('s5Raggio').addEventListener('change', ()=>{ if(s5Chiesto) s5Aggiorna(); });
 document.getElementById('s4bRaggio').addEventListener('change', s4bRender);
 
 /* ======================================================================
@@ -3112,7 +3138,7 @@ function rigaDato(et, val){ return `<tr><td>${et}</td><td>${val}</td></tr>`; }
 function compilaStampa(){
   stilePagina();
   const allegato = (document.getElementById('allegatoRif').value || '').trim();
-  document.getElementById('stAllegato').textContent = (allegato ? allegato + ' · ' : '') + INTESTAZIONE_STAMPA;
+  document.getElementById('stAllegato').textContent = allegato;   // il titolo è già nella testata di pagina
   document.getElementById('stVersione').textContent = 'SismaSite v' + APP_VERSION + ' (' + APP_VERSION_DATE + ')';
   const tb = document.getElementById('stDati');
   document.body.classList.toggle('stampa-bloccata', inputModificati());

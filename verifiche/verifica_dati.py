@@ -74,6 +74,15 @@ def main():
            (2002, 11, 1, '4-5'), (2003, 3, 29, '2'), (2004, 11, 25, '3-4'), (2004, 12, 9, 'NF')]
     check(storia == rif, f'Ortona: 24 eventi identici al riferimento INGV ({len(storia)} trovati)')
 
+    # ---------------- Reticolo: precisione ----------------
+    R = json.load(open(os.path.join(DATI, 'grid-data.json'), encoding='utf-8'))
+    check(R['meta']['count'] == len(R['id']) == len(set(R['id'])) == 10751, 'reticolo: 10.751 nodi distinti')
+    check('estratto da Spettri-NTC 1.0.3' in R['meta']['source'], 'reticolo: fonte dichiarata nel file')
+    for nome in ('ag', 'F0', 'Tc'):
+        v = [x for col in R[nome] for x in col]
+        oltre = sum(abs(x - round(x, 3)) > 1e-9 for x in v) / len(v)
+        check(oltre > 0.5, f'reticolo {nome}: valori non troncati a 3 decimali ({oltre:.0%} ne ha di più)')
+
     print()
     if errori:
         print(f'{len(errori)} controlli FALLITI')
