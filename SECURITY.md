@@ -1,6 +1,6 @@
 # Sicurezza
 
-SismaSite è un'applicazione statica: funziona interamente nel browser, non ha server propri, non richiede registrazione e non raccoglie né trasmette dati personali. Interroga soltanto servizi pubblici (INGV, ISPRA, OpenStreetMap, Esri) e carica le librerie Leaflet e Chart.js da CDN pubbliche.
+SismaSite è un'applicazione statica: funziona interamente nel browser, non ha server propri, non richiede registrazione e non raccoglie dati. Il calcolo avviene nel browser. Il caricamento della mappa (OpenStreetMap, Esri) e della carta MPS04 (WMS INGV) trasmette a quei server le coordinate dell'area visualizzata, centrata sul sito, e l'indirizzo IP. Librerie (Leaflet, Chart.js) e caratteri arrivano da server esterni, che ricevono l'indirizzo IP. Le coordinate del sito vanno a INGV (eventi) e ISPRA (faglie) solo premendo il pulsante. Le librerie sono controllate con SRI (non applicabile a Google Fonts) e una Content Security Policy limita i server ammessi; gli script interni alla pagina restano consentiti (`unsafe-inline`).
 
 ## Segnalare una vulnerabilità
 

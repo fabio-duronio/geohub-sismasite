@@ -58,9 +58,16 @@ python3 strumenti/convert_grid.py spettri2008.csv dati/grid-data.json
 
 Lo script rileva automaticamente foglio, riga di intestazione, colonne `ID/LON/LAT` (anche in presenza della colonna `OBJECTID` anteposta), delimitatori `,`/`;`/tab, virgola decimale e **unità di misura di `ag`** (il reticolo ufficiale esprime `a_g` in **g/10**: lo script lo riconosce e converte in g). Al termine stampa un riepilogo e avvisa se il numero di nodi non è 10.751.
 
-Opzioni utili: `--sheet`, `--header-row`, `--decimals-val` (default 4), `--decimals-coord` (default 4), `--force-ag-unit g|g10`.
+Opzioni utili: `--sheet`, `--header-row`, `--decimals-val` (default 6), `--decimals-coord` (default 6), `--force-ag-unit g|g10`.
 
-**Fonte dei dati**: Open Data del Ministero delle Infrastrutture e dei Trasporti, dataset *Parametri Spettrali Sismici* — <https://dati.mit.gov.it/catalog/dataset/parametri-spettrali> (Allegato B al D.M. 14/01/2008, G.U.R.I. 4 febbraio 2008, S.O. n. 30).
+**Reticolo attuale**: reticolo estratto da Spettri-NTC 1.0.3 (CSLP, 10.751 nodi, 6 decimali), in attesa del riscontro incrociato con dataset MIT / PDF Allegato B al D.M. 14/01/2008. Si rigenera così (servono LibreOffice e `openpyxl`):
+
+```bash
+python3 strumenti/estrai_reticolo_spettri_ntc.py Spettri-NTCver.1.0.3.xls reticolo.csv
+python3 strumenti/convert_grid.py reticolo.csv dati/grid-data.json --source-label "Allegato B al D.M. 14/01/2008: reticolo estratto da Spettri-NTC 1.0.3 (CSLP, 10.751 nodi, 6 decimali), in attesa del riscontro incrociato con dataset MIT / PDF Allegato B al D.M. 14/01/2008"
+```
+
+**Fonte per il riscontro** (i comandi sopra con `spettri2008` valgono per questa): Open Data del Ministero delle Infrastrutture e dei Trasporti, dataset *Parametri Spettrali Sismici* — <https://dati.mit.gov.it/catalog/dataset/parametri-spettrali> (Allegato B al D.M. 14/01/2008, G.U.R.I. 4 febbraio 2008, S.O. n. 30).
 
 Requisiti: Python 3.10+, `pandas`, `xlrd` (file `.xls`) e/o `openpyxl` (file `.xlsx`). Il ramo CSV/TXT usa solo la libreria standard.
 

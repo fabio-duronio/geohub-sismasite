@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.12.1 — 2026-12-27
+
+- Reticolo con tutti i decimali (prima 3): reticolo estratto da Spettri-NTC 1.0.3 (CSLP, 10.751 nodi, 6 decimali), in attesa del riscontro incrociato con dataset MIT / PDF Allegato B al D.M. 14/01/2008. `grid-data.json` passa da 1,94 a 2,50 MB (compresso: da 0,45 a 0,79 MB). Nuovo `strumenti/estrai_reticolo_spettri_ntc.py`.
+- Eventi INGV e faglie ITHACA interrogati solo su clic; in stampa «Non interrogato» se non richiesti.
+- Nota su cosa trasmettono mappa, carta MPS04 e librerie; SRI su Leaflet e Chart.js; Content Security Policy.
+- `β_s`, `k_h`, `k_v` di SLO e SLC tolti da video e CSV, come in stampa.
+- Minimo `0,2·a_g` sulla componente verticale mantenuto, con dichiarazione della differenza voluta da Spettri-NTC 1.0.3.
+- Titolo non più ripetuto a pag. 1, `S_dv` in legenda, messaggi di errore di rete in italiano, «periodo di ritorno» nel selettore della carta MPS04.
+
 ## 1.12.0 — 2026-12-27
 
 Correzioni emerse dalla prova completa della v1.11.1. **Cambiano alcuni risultati**: `k_h`, `k_v` allo SLD e gli spettri di progetto con `q = 1` dove lo spettro elastico è sotto `0,2·a_g`.

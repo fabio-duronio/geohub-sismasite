@@ -190,7 +190,7 @@ def main():
     try:
         with sync_playwright() as p:
             br = p.chromium.launch()
-            page = br.new_page(viewport={"width": 1500, "height": 1000})
+            page = br.new_page(bypass_csp=True, viewport={"width": 1500, "height": 1000})
             errori = []
             page.on("pageerror", lambda e: errori.append(str(e)))
             page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="load")
@@ -281,7 +281,7 @@ def main():
             print("[4] Punto in mare (39,5 N; 8,2 E): avviso presente")
 
             # --- 5. nessun overflow orizzontale su mobile
-            m = br.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, device_scale_factor=2)
+            m = br.new_page(bypass_csp=True, viewport={"width": 390, "height": 844}, is_mobile=True, device_scale_factor=2)
             m.goto(f"http://127.0.0.1:{port}/index.html", wait_until="load")
             m.wait_for_function("typeof GRID !== 'undefined' && GRID && GRID.count > 1000", timeout=60000)
             m.wait_for_timeout(1500)

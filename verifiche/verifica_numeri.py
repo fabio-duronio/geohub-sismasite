@@ -92,7 +92,7 @@ def main():
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()
-            page = browser.new_page(viewport={"width": 1500, "height": 1000})
+            page = browser.new_page(bypass_csp=True, viewport={"width": 1500, "height": 1000})
             errori_js = []
             page.on("pageerror", lambda e: errori_js.append(str(e)))
             print(f"Carico {url} ...")
